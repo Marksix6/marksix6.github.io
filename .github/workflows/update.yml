@@ -20,6 +20,6 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add latest.json
+          git add latest.json history.json
           git diff --cached --quiet || git commit -m "Auto update latest.json"
           git push
