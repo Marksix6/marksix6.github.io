@@ -1,0 +1,16 @@
+{
+  "draw_id": "26/135",
+  "draw_date": "2026-12-29",
+  "main": [
+    3,
+    12,
+    19,
+    27,
+    34,
+    45
+  ],
+  "extra": 8,
+  "jackpot": "$8,000,000",
+  "updated_at": "2026-12-29 21:40:00 HKT",
+  "source_note": "此為初始示例數據，執行 update_marksix.py 後將自動覆蓋"
+}
