@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>六合彩數據助手 - 記住長買・夾份分帳・冷熱統計・聰明組合</title>
-  <meta name="description" content="香港人專用六合彩隨身工具：免費記住長買心水號碼自動對獎、金多寶夾份分帳計算機（一鍵分享WhatsApp）、冷熱號碼異常雷達、模擬歷史回測、複式膽拖注數計算及聰明組合篩選。">
-  <meta property="og:title" content="六合彩數據助手 - 記住長買・夾份分帳・聰明組合">
-  <meta property="og:description" content="無廣告超清爽！記住長買飛自動對獎、一鍵 WhatsApp 夾份分帳、生日區間撞號提示與冷熱號碼統計。">
+  <title>六合彩數據助手 - 范氏圖表・記住長買・夾份分帳・冷熱統計</title>
+  <meta name="description" content="香港人專用六合彩隨身工具：免費范氏圖表分析、記住長買心水號碼自動對獎、金多寶夾份分帳計算機（一鍵分享WhatsApp）、冷熱號碼異常雷達、模擬歷史回測及聰明組合篩選。">
+  <meta property="og:title" content="六合彩數據助手 - 范氏圖表・記住長買・夾份分帳">
+  <meta property="og:description" content="無廣告超清爽！自動對應范氏圖表7x7分佈、記住長買飛自動對獎、一鍵 WhatsApp 夾份分帳。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://m6horse.github.io/">
   <style>
@@ -75,6 +75,77 @@
       border: 1px solid var(--border);
     }
     .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Fan's Chart 7x7 Grid */
+    .fan-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      margin: 10px 0;
+      background: #cbd5e1;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .fan-cell {
+      background: #ffffff;
+      aspect-ratio: 1.05;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e293b;
+      position: relative;
+      user-select: none;
+    }
+    .fan-cell.prev-hit {
+      background: #fef08a; /* 黃底：上期開出 */
+      color: #854d0e;
+    }
+    .fan-cell.curr-hit {
+      background: #fca5a5; /* 紅底：今期正碼 */
+      color: #7f1d1d;
+    }
+    .fan-cell.curr-extra {
+      background: #93c5fd; /* 藍底：今期特別號 */
+      color: #1e3a8a;
+    }
+    .fan-cell.both-hit {
+      background: #fdba74; /* 橙底：連續兩期開出 */
+      color: #7c2d12;
+    }
+    .fan-cell.fan-center {
+      outline: 2px solid #0f172a;
+      outline-offset: -3px;
+    }
+    .fan-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: #475569;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 3px;
+      vertical-align: middle;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    .fan-stats-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
 
     .balls-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
     .ball {
@@ -194,16 +265,6 @@
     }
     .status-badge.fallback { background: #fef3c7; color: #92400e; }
 
-    /* SEO Info Tables & FAQ */
-    .info-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
-    .info-table th, .info-table td { border: 1px solid var(--border); padding: 7px 6px; text-align: center; }
-    .info-table th { background: #f8fafc; color: #1e293b; font-weight: 700; }
-    .info-table tr:nth-child(even) { background: #fafbfc; }
-    .faq-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 0.84rem; line-height: 1.55; }
-    .faq-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .faq-q { font-weight: 700; color: #1e293b; margin-bottom: 3px; }
-    .faq-a { color: #475569; }
-
     .disclaimer { text-align: center; font-size: 0.75rem; color: var(--muted); padding: 12px; line-height: 1.5; }
   </style>
 </head>
@@ -211,7 +272,7 @@
 
 <header>
   <h1>六合彩數據助手</h1>
-  <p>記住長買 ・ 夾份分帳 ・ 冷熱雷達 ・ 聰明組合</p>
+  <p>范氏圖表 ・ 記住長買 ・ 夾份分帳 ・ 冷熱雷達</p>
 </header>
 
 <div class="tabs">
@@ -224,8 +285,27 @@
 
 <div class="container">
 
-  <!-- TAB 1: 最新攪珠結果 + 一秒摘要 + 記住長買 + 快速對獎 -->
+  <!-- TAB 1: 范氏圖表分析（放在每一期結果前） + 最新攪珠結果 + 記住長買 + 快速對獎 -->
   <div id="tab-check" class="tab-content active">
+
+    <!-- 新增：范氏圖表 7x7 自動分析卡 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📐 范氏圖表分析（7×7）</span>
+        <select id="fan-draw-select" style="width:auto; margin-bottom:0; padding:4px 8px; font-size:0.78rem;" onchange="renderFanChart()">
+          <option value="0">最新一期</option>
+        </select>
+      </div>
+      <div id="fan-grid" class="fan-grid"></div>
+      <div class="fan-legend">
+        <span><i class="legend-dot" style="background:#fca5a5;"></i>本期正碼</span>
+        <span><i class="legend-dot" style="background:#93c5fd;"></i>本期特別號</span>
+        <span><i class="legend-dot" style="background:#fef08a;"></i>上期開出</span>
+        <span><i class="legend-dot" style="background:#fdba74;"></i>連續兩期開出</span>
+      </div>
+      <div id="fan-stats-row" class="fan-stats-row"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">
         <span>最新攪珠結果</span>
@@ -404,63 +484,6 @@
     </div>
   </div>
 
-  <!-- SEO 靜態常青區塊（所有分頁下方可見，幫助 Google 索引與 AdSense 審核） -->
-  <div class="card" style="margin-top:20px;">
-    <div class="card-title">📚 六合彩各獎項中獎機率與獎金一覽表</div>
-    <p style="font-size:0.82rem; color:#475569; line-height:1.5;">
-      六合彩每期從 1 至 49 個號碼中攪出 6 個「攪出號碼」及 1 個「特別號碼」。以下為以每注港幣 $10 全注計算的理論中獎機率及獎金分配參考：
-    </p>
-    <table class="info-table">
-      <thead>
-        <tr><th>獎項</th><th>中獎條件</th><th>理論機率</th><th>派彩金額（$10 全注）</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><b>頭獎</b></td><td>中 6 個攪出號碼</td><td>1 / 13,983,816</td><td>浮動（最少 $800 萬）</td></tr>
-        <tr><td><b>二獎</b></td><td>中 5 個攪出 + 特別號</td><td>1 / 2,330,636</td><td>浮動</td></tr>
-        <tr><td><b>三獎</b></td><td>中 5 個攪出號碼</td><td>1 / 55,491</td><td>浮動</td></tr>
-        <tr><td><b>四獎</b></td><td>中 4 個攪出 + 特別號</td><td>1 / 22,197</td><td>固定 $9,600</td></tr>
-        <tr><td><b>五獎</b></td><td>中 4 個攪出號碼</td><td>1 / 1,083</td><td>固定 $640</td></tr>
-        <tr><td><b>六獎</b></td><td>中 3 個攪出 + 特別號</td><td>1 / 812</td><td>固定 $320</td></tr>
-        <tr><td><b>七獎</b></td><td>中 3 個攪出號碼</td><td>1 / 61</td><td>固定 $40</td></tr>
-      </tbody>
-    </table>
-    <p style="font-size:0.75rem; color:var(--muted); margin-top:6px;">
-      * 註：如購買「半注」（每注 $5），一旦中獎將獲得相應獎金的一半。
-    </p>
-  </div>
-
-  <div class="card">
-    <div class="card-title">🧮 常用複式注數成本速查表</div>
-    <table class="info-table">
-      <thead>
-        <tr><th>選取號碼數</th><th>總注數</th><th>$10 全注總額</th><th>$5 半注總額</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>6 個（單式）</td><td>1 注</td><td>$10</td><td>$5</td></tr>
-        <tr><td>7 個（複式）</td><td>7 注</td><td>$70</td><td>$35</td></tr>
-        <tr><td>8 個（複式）</td><td>28 注</td><td>$280</td><td>$140</td></tr>
-        <tr><td>9 個（複式）</td><td>84 注</td><td>$840</td><td>$420</td></tr>
-        <tr><td>10 個（複式）</td><td>210 注</td><td>$2,100</td><td>$1,050</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <div class="card-title">❓ 六合彩常見問題（FAQ）</div>
-    <div class="faq-item">
-      <div class="faq-q">Q1：為什麼不建議 6 個號碼全部選 1–31？</div>
-      <div class="faq-a">不少市民習慣用生日日期（1–31 號）選號。雖然每個號碼攪出的數學機率完全相同，但若開出的全屬小號，中獎後與其他人平分頭、二、三獎的風險會明顯偏高。</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">Q2：公司或朋友夾份買金多寶，如何避免拗撬？</div>
-      <div class="faq-a">建議購買前先用本頁的「夾份分帳」功能列明每位參加者姓名、出資金額及所佔百分比（%），並一鍵分享至 WhatsApp 群組作書面確認，同時保留彩票正本清晰照片。</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">Q3：我的「長買心水號碼」會否上傳到別人的伺服器？</div>
-      <div class="faq-a">不會。本網站使用你瀏覽器內建的本地儲存（localStorage）記住號碼，毋須註冊亦不會收集任何個人資料，安全清爽。</div>
-    </div>
-  </div>
-
   <div class="disclaimer">
     免責聲明：本工具純屬數學統計與概率研究參考，不涉及任何博彩預測、代購或投資建議。<br>
     請理性娛樂，未滿十八歲人士不得下注。
@@ -471,6 +494,21 @@
   const RED_BALLS = [1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];
   const BLUE_BALLS = [3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48];
   const getBallColor = (n) => RED_BALLS.includes(n) ? 'ball-red' : BLUE_BALLS.includes(n) ? 'ball-blue' : 'ball-green';
+
+  // 范氏圖表 7x7 矩陣
+  const FAN_CHART = [
+    [28, 19, 10,  1, 48, 39, 30],
+    [29, 27, 18,  9,  7, 47, 38],
+    [37, 35, 26, 17,  8,  6, 46],
+    [45, 36, 34, 25, 16, 14,  5],
+    [ 4, 44, 42, 33, 24, 15, 13],
+    [12,  3, 43, 41, 32, 23, 21],
+    [20, 11,  2, 49, 40, 31, 22]
+  ];
+
+  // 建立座標查詢表：num -> { r, c }
+  const FAN_POS = {};
+  FAN_CHART.forEach((row, r) => row.forEach((num, c) => { FAN_POS[num] = { r, c }; }));
 
   let LATEST_DRAW = {
     draw_id: "26/135",
@@ -488,6 +526,62 @@
     { draw_id: "26/132", draw_date: "2026-12-19", main: [8, 14, 21, 30, 39, 46], extra: 3 },
     { draw_id: "26/131", draw_date: "2026-12-15", main: [1, 10, 19, 26, 33, 44], extra: 12 }
   ];
+
+  function populateFanSelect() {
+    const sel = document.getElementById('fan-draw-select');
+    sel.innerHTML = HISTORY_DRAWS.map((d, idx) =>
+      `<option value="${idx}">${idx === 0 ? '最新 ' : ''}${d.draw_id}（${d.draw_date}）</option>`
+    ).join('');
+  }
+
+  function renderFanChart() {
+    const sel = document.getElementById('fan-draw-select');
+    const idx = parseInt(sel.value) || 0;
+    const curr = HISTORY_DRAWS[idx] || LATEST_DRAW;
+    const prev = HISTORY_DRAWS[idx + 1] || null;
+
+    const currMainSet = new Set(curr.main || []);
+    const currExtra = curr.extra;
+    const prevAllSet = new Set(prev ? [...prev.main, prev.extra] : []);
+
+    // 繪製 7x7 網格
+    const grid = document.getElementById('fan-grid');
+    let html = '';
+    FAN_CHART.forEach((row, r) => {
+      row.forEach((num, c) => {
+        const isCurrMain = currMainSet.has(num);
+        const isCurrExtra = (num === currExtra);
+        const isPrev = prevAllSet.has(num);
+        let cls = 'fan-cell';
+        if (isCurrMain && isPrev) cls += ' both-hit';
+        else if (isCurrMain) cls += ' curr-hit';
+        else if (isCurrExtra) cls += ' curr-extra';
+        else if (isPrev) cls += ' prev-hit';
+        if (r === 3 && c === 3) cls += ' fan-center'; // 中心 25
+        html += `<div class="${cls}" title="第${r+1}行 第${c+1}列">${num}</div>`;
+      });
+    });
+    grid.innerHTML = html;
+
+    // 范氏圖表位置分佈統計（上下左右）
+    let topCount = 0, bottomCount = 0, leftCount = 0, rightCount = 0, midCount = 0;
+    (curr.main || []).forEach(n => {
+      const p = FAN_POS[n];
+      if (!p) return;
+      if (p.r < 3) topCount++;
+      else if (p.r > 3) bottomCount++;
+      else midCount++;
+      if (p.c < 3) leftCount++;
+      else if (p.c > 3) rightCount++;
+    });
+    const overlapCount = (curr.main || []).filter(n => prevAllSet.has(n)).length;
+
+    document.getElementById('fan-stats-row').innerHTML = `
+      <span class="summary-pill">上/中/下：${topCount} / ${midCount} / ${bottomCount}</span>
+      <span class="summary-pill">左/右：${leftCount} / ${rightCount}</span>
+      <span class="summary-pill">連莊(重疊)：${overlapCount} 碼</span>
+    `;
+  }
 
   function evaluateTicketForDraw(nums, draw) {
     const hitMain = nums.filter(n => draw.main.includes(n));
@@ -514,7 +608,6 @@
     document.getElementById('draw-meta').innerText =
       `期數：${LATEST_DRAW.draw_id}（${LATEST_DRAW.draw_date}）｜估計頭獎：${LATEST_DRAW.jackpot}｜更新：${LATEST_DRAW.updated_at}`;
 
-    // 一秒讀懂摘要
     const odds = LATEST_DRAW.main.filter(n => n % 2 === 1).length;
     const evens = 6 - odds;
     const small = LATEST_DRAW.main.filter(n => n <= 24).length;
@@ -602,6 +695,8 @@
       hBadge.className = "status-badge fallback";
       hBadge.innerText = `備用樣本 (${HISTORY_DRAWS.length} 期)`;
     }
+    populateFanSelect();
+    renderFanChart();
     renderRadar();
   }
 
@@ -614,7 +709,6 @@
     document.getElementById('tab-' + tabName).classList.add('active');
   }
 
-  // ===== 生日區間撞號提示 =====
   function checkBirthdayRisk(nums) {
     return nums.length >= 6 && nums.every(n => n <= 31);
   }
