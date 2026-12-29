@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>六合彩數據助手 - 范氏圖表・記住長買・夾份分帳・冷熱統計</title>
-  <meta name="description" content="香港人專用六合彩隨身工具：免費范氏圖表分析、記住長買心水號碼自動對獎、金多寶夾份分帳計算機（一鍵分享WhatsApp）、冷熱號碼異常雷達、模擬歷史回測及聰明組合篩選。">
-  <meta property="og:title" content="六合彩數據助手 - 范氏圖表・記住長買・夾份分帳">
-  <meta property="og:description" content="無廣告超清爽！自動對應范氏圖表7x7分佈、記住長買飛自動對獎、一鍵 WhatsApp 夾份分帳。">
+  <meta name="description" content="香港人專用六合彩隨身工具：免費范氏圖表分析、機會計數率與歷期預測對比、記住長買心水號碼自動對獎、金多寶夾份分帳計算機、冷熱號碼異常雷達及聰明組合篩選。">
+  <meta property="og:title" content="六合彩數據助手 - 范氏圖表・機會計數率・聰明組合">
+  <meta property="og:description" content="無廣告超清爽！自動對應范氏圖表7x7分佈、遺漏期數熱力圖、歷期預測對比命中號碼、一鍵 WhatsApp 夾份分帳。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://m6horse.github.io/">
   <style>
@@ -74,7 +74,7 @@
       border-bottom-color: #1e3a8a;
     }
 
-    .container { max-width: 560px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 580px; margin: 0 auto; padding: 14px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     .card {
@@ -100,8 +100,9 @@
     }
     .fan-cell {
       background: #ffffff;
-      aspect-ratio: 1.05;
+      aspect-ratio: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       font-size: 0.92rem;
@@ -110,21 +111,30 @@
       position: relative;
       user-select: none;
     }
-    .fan-cell.prev-hit {
-      background: #fef08a; /* 黃底：上期開出 */
-      color: #854d0e;
+    .fan-cell .om-tag {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 0.56rem;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1;
     }
-    .fan-cell.curr-hit {
-      background: #fca5a5; /* 紅底：今期正碼 */
-      color: #7f1d1d;
+    .fan-cell .score-tag {
+      position: absolute;
+      bottom: 2px;
+      left: 3px;
+      font-size: 0.54rem;
+      font-weight: 700;
+      color: #0369a1;
+      line-height: 1;
     }
-    .fan-cell.curr-extra {
-      background: #93c5fd; /* 藍底：今期特別號 */
-      color: #1e3a8a;
-    }
-    .fan-cell.both-hit {
-      background: #fdba74; /* 橙底：連續兩期開出 */
-      color: #7c2d12;
+    .fan-cell.prev-hit { background: #fef08a; color: #854d0e; }
+    .fan-cell.curr-hit { background: #fca5a5; color: #7f1d1d; }
+    .fan-cell.curr-extra { background: #93c5fd; color: #1e3a8a; }
+    .fan-cell.both-hit { background: #fdba74; color: #7c2d12; }
+    .fan-cell.neighbor-mark {
+      box-shadow: inset 0 0 0 2px #10b981;
     }
     .fan-cell.fan-center {
       outline: 2px solid #0f172a;
@@ -136,7 +146,7 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: #475569;
     }
     .legend-dot {
@@ -157,6 +167,108 @@
       padding-top: 8px;
       border-top: 1px dashed var(--border);
     }
+
+    /* Probability Comparison Box */
+    .prob-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+    .prob-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .prob-row:last-child { margin-bottom: 0; }
+    .prob-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .prob-badge.extreme { background: #fee2e2; color: #b91c1c; }
+    .prob-badge.normal { background: #dcfce7; color: #166534; }
+
+    /* Top Recommended Candidates */
+    .top-picks-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .pick-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 4px 7px;
+      min-width: 44px;
+    }
+    .pick-chip .p-num { font-weight: 800; font-size: 0.88rem; color: #1e3a8a; }
+    .pick-chip .p-sc { font-size: 0.62rem; color: #2563eb; font-weight: 600; }
+
+    /* History Prediction Comparison Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      margin-top: 8px;
+    }
+    .compare-table th, .compare-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 4px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .compare-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+    .mini-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin: 1px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .mini-num.hit {
+      background: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px #b91c1c;
+    }
+    .mini-num.hit-extra {
+      background: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px #1d4ed8;
+    }
+    .hit-count-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.7rem;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .hit-count-badge.good { background: #fef3c7; color: #92400e; }
 
     .balls-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
     .ball {
@@ -283,7 +395,7 @@
 
 <header>
   <h1>六合彩數據助手</h1>
-  <p>范氏圖表 ・ 記住長買 ・ 夾份分帳 ・ 冷熱雷達</p>
+  <p>范氏圖表 ・ 機會計數率 ・ 聰明組合 ・ 夾份分帳</p>
 </header>
 
 <div class="tabs">
@@ -297,10 +409,9 @@
 
 <div class="container">
 
-  <!-- TAB 1: 范氏圖表分析（放在每一期結果前） + 最新攪珠結果 + 記住長買 + 快速對獎 -->
+  <!-- TAB 1: 對獎格 -->
   <div id="tab-check" class="tab-content active">
-
-        <div class="card">
+    <div class="card">
       <div class="card-title">
         <span>最新攪珠結果</span>
         <span id="sync-status" class="status-badge">讀取中...</span>
@@ -337,45 +448,7 @@
     </div>
   </div>
 
-  <!-- TAB 2: 夾份買分帳計算機 -->
-  <div id="tab-split" class="tab-content">
-    <div class="card">
-      <div class="card-title">
-        <span>🤝 金多寶夾份買分帳神器</span>
-        <button class="btn btn-outline btn-sm" style="margin-top:0;" onclick="addSplitPerson()">+ 加人</button>
-      </div>
-      <label>期數 / 活動名稱（可選）</label>
-      <input type="text" id="split-title" value="金多寶辦公室夾份" oninput="renderSplitResult()">
-
-      <label>輸入各人名字及出資金額（HK$）</label>
-      <div id="split-people"></div>
-
-      <label style="margin-top:6px;">模擬中獎總金額（HK$，填 0 代表未開獎）</label>
-      <input type="number" id="split-prize" min="0" step="100" value="10000000" oninput="renderSplitResult()">
-    </div>
-
-    <div class="card">
-      <div class="card-title">分帳比例與預覽</div>
-      <div class="stat-grid" style="margin-bottom:10px;">
-        <div class="stat-item">
-          <div class="stat-label">夾份總人數</div>
-          <div class="stat-value" id="split-total-people">0 人</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">夾份總金額</div>
-          <div class="stat-value" id="split-total-cost">$0</div>
-        </div>
-      </div>
-      <div id="split-breakdown"></div>
-
-      <label style="margin-top:10px;">一鍵分享去 WhatsApp 群組預覽</label>
-      <div id="split-wa-preview" class="split-preview"></div>
-      <button class="btn btn-wa" onclick="shareToWhatsApp()">📲 一鍵 Share 去 WhatsApp 群組</button>
-      <button class="btn btn-outline" onclick="copySplitText()">複製確認清單文字</button>
-    </div>
-  </div>
-
-  <!-- TAB 3: 複式 / 膽拖計算機 -->
+  <!-- TAB 2: 複式 / 膽拖計算機 -->
   <div id="tab-calc" class="tab-content">
     <div class="card">
       <div class="card-title">複式 / 膽拖注數與成本計算</div>
@@ -409,6 +482,67 @@
           <div class="stat-label">每注 $5 半注（節省一半成本）</div>
           <div class="stat-value" id="res-half">$35</div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 獨立「范氏圖表分析 + 機會計數率 + 歷期預測對比」分頁 -->
+  <div id="tab-fan" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>📐 范氏圖表分析（7×7）</span>
+        <select id="fan-draw-select" style="width:auto; margin-bottom:0; padding:4px 8px; font-size:0.78rem;" onchange="renderFanChart()">
+          <option value="0">最新一期</option>
+        </select>
+      </div>
+      <div id="fan-grid" class="fan-grid"></div>
+      <div class="fan-legend">
+        <span><i class="legend-dot" style="background:#fca5a5;"></i>本期正碼</span>
+        <span><i class="legend-dot" style="background:#93c5fd;"></i>本期特別號</span>
+        <span><i class="legend-dot" style="background:#fef08a;"></i>上期開出</span>
+        <span><i class="legend-dot" style="background:#fdba74;"></i>連續兩期開出</span>
+        <span><i class="legend-dot" style="background:#fff; border:2px solid #10b981;"></i>上期鄰號</span>
+      </div>
+      <div style="text-align:center; font-size:0.68rem; color:var(--muted); margin-top:4px;">
+        格子右上小字 = 遺漏期數 ｜ 左下藍色小字 = 機會計數率(分)
+      </div>
+      <div id="fan-stats-row" class="fan-stats-row"></div>
+      <div id="fan-prob-box" class="prob-box"></div>
+    </div>
+
+    <!-- 新增：下期候選 Top 8 & 一鍵送到聰明組合 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 機會計數率 Top 8 候選參考</span>
+        <button class="btn btn-sm" onclick="sendTopPicksToFilter()">一鍵送到聰明組合 →</button>
+      </div>
+      <p style="font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
+        綜合「遺漏回歸權重 + 上期鄰號8格 + 分區平衡偏差」自動計算（僅供統計研究參考）：
+      </p>
+      <div id="top-picks-row" class="top-picks-row"></div>
+    </div>
+
+    <!-- 新增：歷期預測 vs 實際開獎結果對比表 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📋 歷期預測 vs 開獎結果對比</span>
+        <span id="compare-avg-badge" class="status-badge">計算中...</span>
+      </div>
+      <p style="font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
+        模擬每一期開獎前，僅用「上一期及更早歷史」計算出的 Top 8 號碼，對比該期實際開出的結果（<span style="color:#dc2626; font-weight:700;">紅圓=中正碼</span>、<span style="color:#2563eb; font-weight:700;">藍圓=中特別號</span>）：
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">期數</th>
+              <th style="width:42%;">當時模型候選 (Top 8)</th>
+              <th style="width:28%;">實際開獎 (6+1)</th>
+              <th style="width:12%; text-align:center;">命中</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -454,7 +588,45 @@
     </div>
   </div>
 
-  <!-- TAB 5: 冷熱雷達 + 歷史回測器 -->
+  <!-- TAB 5: 夾份買分帳計算機 -->
+  <div id="tab-split" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>🤝 金多寶夾份買分帳神器</span>
+        <button class="btn btn-outline btn-sm" style="margin-top:0;" onclick="addSplitPerson()">+ 加人</button>
+      </div>
+      <label>期數 / 活動名稱（可選）</label>
+      <input type="text" id="split-title" value="金多寶辦公室夾份" oninput="renderSplitResult()">
+
+      <label>輸入各人名字及出資金額（HK$）</label>
+      <div id="split-people"></div>
+
+      <label style="margin-top:6px;">模擬中獎總金額（HK$，填 0 代表未開獎）</label>
+      <input type="number" id="split-prize" min="0" step="100" value="10000000" oninput="renderSplitResult()">
+    </div>
+
+    <div class="card">
+      <div class="card-title">分帳比例與預覽</div>
+      <div class="stat-grid" style="margin-bottom:10px;">
+        <div class="stat-item">
+          <div class="stat-label">夾份總人數</div>
+          <div class="stat-value" id="split-total-people">0 人</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">夾份總金額</div>
+          <div class="stat-value" id="split-total-cost">$0</div>
+        </div>
+      </div>
+      <div id="split-breakdown"></div>
+
+      <label style="margin-top:10px;">一鍵分享去 WhatsApp 群組預覽</label>
+      <div id="split-wa-preview" class="split-preview"></div>
+      <button class="btn btn-wa" onclick="shareToWhatsApp()">📲 一鍵 Share 去 WhatsApp 群組</button>
+      <button class="btn btn-outline" onclick="copySplitText()">複製確認清單文字</button>
+    </div>
+  </div>
+
+  <!-- TAB 6: 冷熱雷達 + 歷史回測器 -->
   <div id="tab-stats" class="tab-content">
     <div class="card">
       <div class="card-title">
@@ -478,30 +650,9 @@
     </div>
   </div>
 
-  <!-- TAB 6: 獨立「范氏圖表分析」分頁 -->
-  <div id="tab-fan" class="tab-content">
-    <!-- 新增：范氏圖表 7x7 自動分析卡 -->
-    <div class="card">
-      <div class="card-title">
-        <span>📐 范氏圖表分析（7×7）</span>
-        <select id="fan-draw-select" style="width:auto; margin-bottom:0; padding:4px 8px; font-size:0.78rem;" onchange="renderFanChart()">
-          <option value="0">最新一期</option>
-        </select>
-      </div>
-      <div id="fan-grid" class="fan-grid"></div>
-      <div class="fan-legend">
-        <span><i class="legend-dot" style="background:#fca5a5;"></i>本期正碼</span>
-        <span><i class="legend-dot" style="background:#93c5fd;"></i>本期特別號</span>
-        <span><i class="legend-dot" style="background:#fef08a;"></i>上期開出</span>
-        <span><i class="legend-dot" style="background:#fdba74;"></i>連續兩期開出</span>
-      </div>
-      <div id="fan-stats-row" class="fan-stats-row"></div>
-    </div>
-  </div>
-
   <div class="disclaimer">
     免責聲明：本工具純屬數學統計與概率研究參考，不涉及任何博彩預測、代購或投資建議。<br>
-    請理性娛樂，未滿十八歲人士不得下注。
+    六合彩每期攪珠皆為獨立隨機事件，請理性娛樂，未滿十八歲人士不得下注。
   </div>
 </div>
 
@@ -542,6 +693,91 @@
     { draw_id: "26/131", draw_date: "2026-12-15", main: [1, 10, 19, 26, 33, 44], extra: 12 }
   ];
 
+  let latestTopPicks = [];
+
+  // 取得某號碼在 7x7 圖表上下左右及對角 8 鄰格
+  function getFanNeighbors(num) {
+    const p = FAN_POS[num];
+    if (!p) return [];
+    const list = [];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = p.r + dr, nc = p.c + dc;
+        if (nr >= 0 && nr < 7 && nc >= 0 && nc < 7) list.push(FAN_CHART[nr][nc]);
+      }
+    }
+    return list;
+  }
+
+  // 根據傳入的歷史切片 (draws[0] 為該次計算前最新一期)，計算每個號碼的「機會計數率分數 (0-99)」
+  function calculateOpportunityScores(priorDraws) {
+    const scores = {};
+    const omission = {};
+    const neighborSet = new Set();
+
+    for (let n = 1; n <= 49; n++) {
+      omission[n] = priorDraws.length;
+      scores[n] = 35; // 基礎分
+    }
+
+    if (!priorDraws || priorDraws.length === 0) {
+      return { scores, omission, neighborSet };
+    }
+
+    // 1. 遺漏期數計算
+    priorDraws.forEach((d, idx) => {
+      const all = [...(d.main || []), d.extra];
+      all.forEach(n => {
+        if (omission[n] === priorDraws.length) omission[n] = idx;
+      });
+    });
+
+    // 2. 上一期開出號碼的鄰號集合
+    const prevDraw = priorDraws[0];
+    const prevAll = [...(prevDraw.main || []), prevDraw.extra];
+    prevAll.forEach(n => {
+      getFanNeighbors(n).forEach(nb => neighborSet.add(nb));
+    });
+
+    // 3. 分區平衡偏差 (上一期左 vs 右、上 vs 下)
+    let leftCnt = 0, rightCnt = 0, topCnt = 0, botCnt = 0;
+    (prevDraw.main || []).forEach(n => {
+      const p = FAN_POS[n];
+      if (!p) return;
+      if (p.c < 3) leftCnt++; else if (p.c > 3) rightCnt++;
+      if (p.r < 3) topCnt++; else if (p.r > 3) botCnt++;
+    });
+
+    for (let n = 1; n <= 49; n++) {
+      let sc = 35;
+      const om = omission[n];
+      // 遺漏回歸權重（適度偏冷但不過度極端加權）
+      if (om >= 1 && om <= 3) sc += 8;
+      else if (om >= 4 && om <= 7) sc += 16;
+      else if (om >= 8) sc += 22;
+
+      // 鄰號加成（上一期正碼/特別號相鄰 8 格）
+      if (neighborSet.has(n)) sc += 18;
+
+      // 連莊加成（上一期出現過）
+      if (prevAll.includes(n)) sc += 6;
+
+      // 分區回歸平衡加成
+      const p = FAN_POS[n];
+      if (p) {
+        if (leftCnt > rightCnt + 1 && p.c > 3) sc += 14;
+        if (rightCnt > leftCnt + 1 && p.c < 3) sc += 14;
+        if (topCnt > botCnt + 1 && p.r > 3) sc += 10;
+        if (botCnt > topCnt + 1 && p.r < 3) sc += 10;
+      }
+
+      scores[n] = Math.min(99, Math.max(10, Math.round(sc)));
+    }
+
+    return { scores, omission, neighborSet };
+  }
+
   function populateFanSelect() {
     const sel = document.getElementById('fan-draw-select');
     sel.innerHTML = HISTORY_DRAWS.map((d, idx) =>
@@ -554,10 +790,17 @@
     const idx = parseInt(sel.value) || 0;
     const curr = HISTORY_DRAWS[idx] || LATEST_DRAW;
     const prev = HISTORY_DRAWS[idx + 1] || null;
+    const priorDraws = HISTORY_DRAWS.slice(idx + 1);
 
     const currMainSet = new Set(curr.main || []);
     const currExtra = curr.extra;
     const prevAllSet = new Set(prev ? [...prev.main, prev.extra] : []);
+
+    // 計算「機會計數率分數」與遺漏期數 (基於該期以前的資料，或最新期計算下一期)
+    const nextCalc = calculateOpportunityScores(HISTORY_DRAWS.slice(idx));
+    const displayScores = nextCalc.scores;
+    const displayOm = nextCalc.omission;
+    const prevNeighborSet = prev ? calculateOpportunityScores(priorDraws).neighborSet : new Set();
 
     // 繪製 7x7 網格
     const grid = document.getElementById('fan-grid');
@@ -572,30 +815,131 @@
         else if (isCurrMain) cls += ' curr-hit';
         else if (isCurrExtra) cls += ' curr-extra';
         else if (isPrev) cls += ' prev-hit';
-        if (r === 3 && c === 3) cls += ' fan-center'; // 中心 25
-        html += `<div class="${cls}" title="第${r+1}行 第${c+1}列">${num}</div>`;
+        if (prevNeighborSet.has(num) && !isCurrMain && !isCurrExtra) cls += ' neighbor-mark';
+        if (r === 3 && c === 3) cls += ' fan-center';
+
+        html += `
+          <div class="${cls}" title="號碼 ${num}｜遺漏 ${displayOm[num]} 期｜機會計數率 ${displayScores[num]} 分">
+            <span class="om-tag">${displayOm[num]}</span>
+            <span>${num}</span>
+            <span class="score-tag">${displayScores[num]}</span>
+          </div>`;
       });
     });
     grid.innerHTML = html;
 
     // 范氏圖表位置分佈統計（上下左右）
-    let topCount = 0, bottomCount = 0, leftCount = 0, rightCount = 0, midCount = 0;
+    let topCount = 0, bottomCount = 0, leftCount = 0, rightCount = 0, midRowCount = 0, midColCount = 0;
     (curr.main || []).forEach(n => {
       const p = FAN_POS[n];
       if (!p) return;
       if (p.r < 3) topCount++;
       else if (p.r > 3) bottomCount++;
-      else midCount++;
+      else midRowCount++;
       if (p.c < 3) leftCount++;
       else if (p.c > 3) rightCount++;
+      else midColCount++;
     });
     const overlapCount = (curr.main || []).filter(n => prevAllSet.has(n)).length;
 
     document.getElementById('fan-stats-row').innerHTML = `
-      <span class="summary-pill">上/中/下：${topCount} / ${midCount} / ${bottomCount}</span>
-      <span class="summary-pill">左/右：${leftCount} / ${rightCount}</span>
+      <span class="summary-pill">上/中/下：${topCount} / ${midRowCount} / ${bottomCount}</span>
+      <span class="summary-pill">左/中/右：${leftCount} / ${midColCount} / ${rightCount}</span>
       <span class="summary-pill">連莊(重疊)：${overlapCount} 碼</span>
     `;
+
+    // 理論期望值對照提示
+    const lrDiff = Math.abs(leftCount - rightCount);
+    const tbDiff = Math.abs(topCount - bottomCount);
+    const lrStatus = lrDiff >= 4 ? `<span class="prob-badge extreme">極端偏${leftCount > rightCount ? '左' : '右'} (罕見)</span>` : `<span class="prob-badge normal">分佈正常</span>`;
+    const tbStatus = tbDiff >= 4 ? `<span class="prob-badge extreme">極端偏${topCount > bottomCount ? '上' : '下'} (罕見)</span>` : `<span class="prob-badge normal">分佈正常</span>`;
+
+    document.getElementById('fan-prob-box').innerHTML = `
+      <div class="prob-row">
+        <span><b>上/中/下 理論期望：</b>2.57 / 0.86 / 2.57</span>
+        ${tbStatus}
+      </div>
+      <div class="prob-row">
+        <span><b>左/中/右 理論期望：</b>2.57 / 0.86 / 2.57</span>
+        ${lrStatus}
+      </div>
+    `;
+
+    // Top 8 候選號碼（針對下一期）
+    const ranked = Object.keys(displayScores).map(Number).sort((a, b) => displayScores[b] - displayScores[a] || displayOm[b] - displayOm[a]);
+    latestTopPicks = ranked.slice(0, 8).sort((a, b) => a - b);
+    document.getElementById('top-picks-row').innerHTML = latestTopPicks.map(n => `
+      <div class="pick-chip">
+        <span class="p-num">${String(n).padStart(2, '0')}</span>
+        <span class="p-sc">${displayScores[n]}分</span>
+      </div>
+    `).join('');
+
+    renderComparisonTable();
+  }
+
+  // 一鍵把 Top 8 候選號碼送到聰明組合
+  function sendTopPicksToFilter() {
+    if (!latestTopPicks.length) return;
+    clearPick();
+    latestTopPicks.forEach(n => toggleNum(n));
+    switchTab('filter');
+  }
+
+  // 渲染「歷期預測 vs 實際開獎結果對比表」
+  function renderComparisonTable() {
+    const tbody = document.getElementById('compare-tbody');
+    const avgBadge = document.getElementById('compare-avg-badge');
+    if (HISTORY_DRAWS.length < 2) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">歷史期數不足，無法建立對比表。</td></tr>`;
+      avgBadge.innerText = "樣本不足";
+      return;
+    }
+
+    let totalMainHits = 0;
+    let totalExtraHits = 0;
+    const rows = [];
+    const maxCompare = Math.min(HISTORY_DRAWS.length - 1, 20); // 最多展示最近 20 期
+
+    for (let i = 0; i < maxCompare; i++) {
+      const actual = HISTORY_DRAWS[i];
+      const prior = HISTORY_DRAWS.slice(i + 1);
+      const { scores, omission } = calculateOpportunityScores(prior);
+      const predictedTop8 = Object.keys(scores).map(Number)
+        .sort((a, b) => scores[b] - scores[a] || omission[b] - omission[a])
+        .slice(0, 8)
+        .sort((a, b) => a - b);
+
+      const mainSet = new Set(actual.main || []);
+      const hitMains = predictedTop8.filter(n => mainSet.has(n));
+      const hitExtra = predictedTop8.includes(actual.extra);
+      totalMainHits += hitMains.length;
+      if (hitExtra) totalExtraHits++;
+
+      const predHtml = predictedTop8.map(n => {
+        if (mainSet.has(n)) return `<span class="mini-num hit" title="中正碼">${n}</span>`;
+        if (n === actual.extra) return `<span class="mini-num hit-extra" title="中特別號">${n}</span>`;
+        return `<span class="mini-num">${n}</span>`;
+      }).join('');
+
+      const actualHtml = (actual.main || []).map(n => `<span class="mini-num ${predictedTop8.includes(n) ? 'hit' : ''}">${n}</span>`).join('')
+        + `<span style="font-size:0.65rem; color:var(--muted); margin:0 1px;">+</span>`
+        + `<span class="mini-num ${hitExtra ? 'hit-extra' : ''}">${actual.extra}</span>`;
+
+      const hitBadgeCls = (hitMains.length >= 2) ? 'hit-count-badge good' : 'hit-count-badge';
+      rows.push(`
+        <tr>
+          <td><b>${actual.draw_id}</b><br><span style="font-size:0.65rem; color:var(--muted);">${actual.draw_date}</span></td>
+          <td>${predHtml}</td>
+          <td>${actualHtml}</td>
+          <td style="text-align:center;"><span class="${hitBadgeCls}">${hitMains.length}${hitExtra ? '+1' : ''}碼</span></td>
+        </tr>
+      `);
+    }
+
+    tbody.innerHTML = rows.join('');
+    const avg = (totalMainHits / maxCompare).toFixed(2);
+    avgBadge.innerText = `近 ${maxCompare} 期平均中 ${avg} 正碼`;
   }
 
   function evaluateTicketForDraw(nums, draw) {
@@ -728,7 +1072,6 @@
     return nums.length >= 6 && nums.every(n => n <= 31);
   }
 
-  // ===== 功能 1A：記住我的長買號碼 =====
   const STORAGE_KEY = 'm6horse_saved_tickets_v1';
   function getSavedTickets() {
     try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
@@ -783,7 +1126,6 @@
     }).join('');
   }
 
-  // ===== 功能 1B：單次快速對獎機 =====
   function checkTicket() {
     const raw = document.getElementById('user-ticket').value;
     const nums = [...new Set(raw.split(/[\s,，]+/).map(Number).filter(n => n >= 1 && n <= 49))];
@@ -811,7 +1153,6 @@
     }
   }
 
-  // ===== 功能 2：夾份買分帳計算機 =====
   let splitPeople = [
     { name: '阿明', amount: 100 },
     { name: '陳生', amount: 50 },
@@ -881,7 +1222,6 @@
   function shareToWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(getSplitMessage())}`, '_blank'); }
   function copySplitText() { navigator.clipboard.writeText(getSplitMessage()).then(() => alert('已複製夾份分帳清單！可以直接貼上到 WhatsApp 群組。')); }
 
-  // ===== 功能 3：複式 / 膽拖計算機 =====
   let calcMode = 'multi';
   function comb(n, r) {
     if (r < 0 || r > n) return 0;
@@ -913,7 +1253,6 @@
     document.getElementById('res-half').innerText = '$' + (bets * 5).toLocaleString();
   }
 
-  // ===== 功能 4：聰明組合篩選器 =====
   const selectedNums = new Set();
   let lastGenerated = [];
   function initNumGrid() {
@@ -996,7 +1335,6 @@
     navigator.clipboard.writeText(lastGenerated.map(c => c.join(', ')).join('\n')).then(() => alert(`已複製 ${lastGenerated.length} 組號碼！`));
   }
 
-  // ===== 功能 5：模擬歷史回測器 =====
   function runBacktest() {
     const raw = document.getElementById('backtest-nums').value;
     const nums = [...new Set(raw.split(/[\s,，]+/).map(Number).filter(n => n >= 1 && n <= 49))];
