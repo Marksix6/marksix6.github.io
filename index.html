@@ -748,8 +748,7 @@
     });
     lines.push('━━━━━━━━━━━━');
     lines.push(`由「六合彩數據助手」自動計算：https://m6horse.github.io/`);
-    return lines.join('
-');
+    return lines.join('\n');
   }
   function renderSplitResult() {
     const total = splitPeople.reduce((s, p) => s + (Number(p.amount) || 0), 0);
@@ -885,8 +884,7 @@
   }
   function copyCombos() {
     if (!lastGenerated.length) return;
-    navigator.clipboard.writeText(lastGenerated.map(c => c.join(', ')).join('
-')).then(() => alert(`已複製 ${lastGenerated.length} 組號碼！`));
+    navigator.clipboard.writeText(lastGenerated.map(c => c.join(', ')).join('\n')).then(() => alert(`已複製 ${lastGenerated.length} 組號碼！`));
   }
 
   // ===== 功能 5：模擬歷史回測器 =====
