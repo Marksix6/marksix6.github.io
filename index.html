@@ -281,6 +281,7 @@
   <button class="tab-btn" onclick="switchTab('calc')">3. 計注數</button>
   <button class="tab-btn" onclick="switchTab('filter')">4. 聰明組合</button>
   <button class="tab-btn" onclick="switchTab('stats')">5. 冷熱回測</button>
+  <button class="tab-btn" onclick="switchTab('fan')">6. 范氏圖表</button>
 </div>
 
 <div class="container">
@@ -288,25 +289,7 @@
   <!-- TAB 1: 范氏圖表分析（放在每一期結果前） + 最新攪珠結果 + 記住長買 + 快速對獎 -->
   <div id="tab-check" class="tab-content active">
 
-    <!-- 新增：范氏圖表 7x7 自動分析卡 -->
-    <div class="card">
-      <div class="card-title">
-        <span>📐 范氏圖表分析（7×7）</span>
-        <select id="fan-draw-select" style="width:auto; margin-bottom:0; padding:4px 8px; font-size:0.78rem;" onchange="renderFanChart()">
-          <option value="0">最新一期</option>
-        </select>
-      </div>
-      <div id="fan-grid" class="fan-grid"></div>
-      <div class="fan-legend">
-        <span><i class="legend-dot" style="background:#fca5a5;"></i>本期正碼</span>
-        <span><i class="legend-dot" style="background:#93c5fd;"></i>本期特別號</span>
-        <span><i class="legend-dot" style="background:#fef08a;"></i>上期開出</span>
-        <span><i class="legend-dot" style="background:#fdba74;"></i>連續兩期開出</span>
-      </div>
-      <div id="fan-stats-row" class="fan-stats-row"></div>
-    </div>
-
-    <div class="card">
+        <div class="card">
       <div class="card-title">
         <span>最新攪珠結果</span>
         <span id="sync-status" class="status-badge">讀取中...</span>
@@ -481,6 +464,27 @@
       <input type="text" id="backtest-nums" placeholder="例如：3 12 19 27 34 45" value="3 12 19 27 34 45">
       <button class="btn" onclick="runBacktest()">開始模擬回測</button>
       <div id="backtest-result" class="result-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: 獨立「范氏圖表分析」分頁 -->
+  <div id="tab-fan" class="tab-content">
+    <!-- 新增：范氏圖表 7x7 自動分析卡 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📐 范氏圖表分析（7×7）</span>
+        <select id="fan-draw-select" style="width:auto; margin-bottom:0; padding:4px 8px; font-size:0.78rem;" onchange="renderFanChart()">
+          <option value="0">最新一期</option>
+        </select>
+      </div>
+      <div id="fan-grid" class="fan-grid"></div>
+      <div class="fan-legend">
+        <span><i class="legend-dot" style="background:#fca5a5;"></i>本期正碼</span>
+        <span><i class="legend-dot" style="background:#93c5fd;"></i>本期特別號</span>
+        <span><i class="legend-dot" style="background:#fef08a;"></i>上期開出</span>
+        <span><i class="legend-dot" style="background:#fdba74;"></i>連續兩期開出</span>
+      </div>
+      <div id="fan-stats-row" class="fan-stats-row"></div>
     </div>
   </div>
 
@@ -701,7 +705,7 @@
   }
 
   function switchTab(tabName) {
-    const names = ['check', 'split', 'calc', 'filter', 'stats'];
+    const names = ['check', 'split', 'calc', 'filter', 'stats', 'fan'];
     document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
       btn.classList.toggle('active', names[idx] === tabName);
     });
