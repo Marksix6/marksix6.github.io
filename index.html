@@ -224,6 +224,67 @@
     .prob-badge.extreme { background: #fee2e2; color: #b91c1c; }
     .prob-badge.normal { background: #dcfce7; color: #166534; }
 
+    /* Structural Metrics (AC, Span, Tail, Poisson) */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric-label { font-size: 0.72rem; color: #64748b; font-weight: 700; }
+    .metric-val { font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 3px 0; }
+    .metric-sub { font-size: 0.68rem; color: #475569; }
+    .tail-bars {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .tail-chip {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+    }
+    .tail-chip.active { background: #1d4ed8; color: #ffffff; }
+    .tail-chip.dup { background: #f59e0b; color: #ffffff; }
+    .poisson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .poisson-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+    .poisson-badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .poisson-badge.hot { background: #fee2e2; color: #b91c1c; }
+    .poisson-badge.cold { background: #ede9fe; color: #5b21b6; }
+
     /* Top Recommended Candidates */
     .top-picks-row {
       display: flex;
@@ -545,6 +606,44 @@
       </div>
       <div id="fan-stats-row" class="fan-stats-row"></div>
       <div id="fan-prob-box" class="prob-box"></div>
+    </div>
+
+    <!-- 新增：結構指標（AC 值、跨度、尾數分佈）與 泊松遺漏偏離度 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧮 當期結構指標（AC 值・跨度・尾數）</span>
+        <span id="struct-draw-tag" class="status-badge">當期正碼</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">AC 值（算術複雜度）</div>
+          <div class="metric-val" id="metric-ac">-</div>
+          <div class="metric-sub" id="metric-ac-sub">常態 6–10</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">跨度（最大 − 最小）</div>
+          <div class="metric-val" id="metric-span">-</div>
+          <div class="metric-sub" id="metric-span-sub">常態 25–43</div>
+        </div>
+      </div>
+      <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+        <div style="font-size:0.78rem; font-weight:700; color:#334155; display:flex; justify-content:space-between;">
+          <span>尾數分佈（個位數 0–9）</span>
+          <span id="metric-tail-summary" style="color:var(--primary);">-</span>
+        </div>
+        <div id="tail-bars" class="tail-bars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📈 泊松遺漏偏離度 Top 8（冷態雷達）</span>
+        <span class="status-badge" style="background:#ede9fe; color:#5b21b6;">理論均開 8.17 期</span>
+      </div>
+      <p style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">
+        依幾何／泊松模型（單碼開出率 p = 6/49 ≈ 12.24%），計算各號碼「<b>目前遺漏期數 ÷ 8.17</b>」的偏離倍數與累計未開機率 1 − (1−p)<sup>k</sup>：
+      </p>
+      <div id="poisson-list" class="poisson-list"></div>
     </div>
 
     <!-- 新增：下期候選 Top 8 & 一鍵送到聰明組合 -->
@@ -912,7 +1011,95 @@
       </div>
     `).join('');
 
+    renderStructuralMetrics(curr);
+    renderPoissonOmission(displayOm);
     renderComparisonTable();
+  }
+
+  // ===== 新增：AC 值、跨度、尾數分佈計算 =====
+  function calcAC(nums) {
+    const sorted = [...nums].sort((a, b) => a - b);
+    const diffs = new Set();
+    for (let i = 0; i < sorted.length; i++) {
+      for (let j = i + 1; j < sorted.length; j++) {
+        diffs.add(sorted[j] - sorted[i]);
+      }
+    }
+    return diffs.size - (sorted.length - 1);
+  }
+
+  function renderStructuralMetrics(draw) {
+    const nums = [...(draw.main || [])].sort((a, b) => a - b);
+    document.getElementById('struct-draw-tag').innerText = draw.draw_id || '當期正碼';
+    if (nums.length !== 6) return;
+
+    // 1. AC 值
+    const ac = calcAC(nums);
+    document.getElementById('metric-ac').innerText = ac;
+    const acSub = document.getElementById('metric-ac-sub');
+    if (ac >= 6 && ac <= 10) {
+      acSub.innerHTML = `<span style="color:#16a34a; font-weight:700;">正常分佈</span>（常態 6–10）`;
+    } else {
+      acSub.innerHTML = `<span style="color:#dc2626; font-weight:700;">偏離常態</span>（過於規律）`;
+    }
+
+    // 2. 跨度 (Span)
+    const span = nums[5] - nums[0];
+    document.getElementById('metric-span').innerText = span;
+    const spanSub = document.getElementById('metric-span-sub');
+    if (span >= 25 && span <= 43) {
+      spanSub.innerHTML = `<span style="color:#16a34a; font-weight:700;">正常區間</span>（${nums[0]} → ${nums[5]}）`;
+    } else {
+      spanSub.innerHTML = `<span style="color:#ea580c; font-weight:700;">偏${span < 25 ? '窄集中' : '寬分散'}</span>（${nums[0]} → ${nums[5]}）`;
+    }
+
+    // 3. 尾數分佈 (Modulo 10)
+    const tailCounts = Array(10).fill(0);
+    nums.forEach(n => tailCounts[n % 10]++);
+    const distinctTails = tailCounts.filter(c => c > 0).length;
+    const dupTails = tailCounts.filter(c => c >= 2).length;
+    document.getElementById('metric-tail-summary').innerText = `${distinctTails} 種尾數` + (dupTails ? `（${dupTails} 組同尾）` : '（全異尾）');
+    document.getElementById('tail-bars').innerHTML = tailCounts.map((cnt, d) => {
+      let cls = 'tail-chip';
+      if (cnt === 1) cls += ' active';
+      else if (cnt >= 2) cls += ' dup';
+      return `<span class="${cls}">${d}尾×${cnt}</span>`;
+    }).join('');
+  }
+
+  // ===== 新增：泊松 / 幾何遺漏偏離度 =====
+  function renderPoissonOmission(omissionMap) {
+    const p = 6 / 49; // 0.122449
+    const expectedMean = 49 / 6; // 8.1667
+    const list = [];
+    for (let n = 1; n <= 49; n++) {
+      const k = omissionMap[n] || 0;
+      const ratio = k / expectedMean; // 偏離倍數
+      const cumMissProb = 1 - Math.pow(1 - p, k); // 連續 k 期未開在理論上應該至少開過 1 次的機率
+      list.push({ num: n, k, ratio, cumMissProb });
+    }
+    list.sort((a, b) => b.k - a.k || a.num - b.num);
+    const top8 = list.slice(0, 8);
+    document.getElementById('poisson-list').innerHTML = top8.map(item => {
+      let badgeCls = 'poisson-badge';
+      let tag = '正常';
+      if (item.ratio >= 2.0) { badgeCls += ' cold'; tag = '極端偏冷'; }
+      else if (item.ratio >= 1.2) { badgeCls += ' hot'; tag = '高於均值'; }
+      return `
+        <div class="poisson-item">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="ball ball-sm ${getBallColor(item.num)}">${item.num}</span>
+            <div>
+              <div style="font-weight:700; color:#0f172a;">遺漏 ${item.k} 期</div>
+              <div style="font-size:0.68rem; color:#64748b;">理論累計應出 ${(item.cumMissProb * 100).toFixed(1)}%</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="${badgeCls}">${item.ratio.toFixed(2)}×｜${tag}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   // 一鍵把 Top 8 候選號碼送到聰明組合
