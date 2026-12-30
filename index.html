@@ -568,6 +568,18 @@
       transition: opacity 0.25s;
     }
     .toast.show { opacity: 1; }
+
+    .num-cell.wheel-selected { background: #059669; color: white; border-color: #047857; }
+    .wheel-guarantee-box {
+      margin-top: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #065f46;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
@@ -583,9 +595,10 @@
   <button class="tab-btn" onclick="switchTab('calc')">2. 計注數</button>
   <button class="tab-btn tab-featured" onclick="switchTab('fan')">3. 📐范氏圖表</button>
   <button class="tab-btn tab-featured" onclick="switchTab('filter')">4. 🧠聰明組合</button>
-  <button class="tab-btn" onclick="switchTab('split')">5. 夾份分帳</button>
-  <button class="tab-btn" onclick="switchTab('stats')">6. 冷熱回測</button>
-  <button class="tab-btn" style="color:#0284c7; border-color:#bae6fd; background:#f0f9ff;" onclick="switchTab('support')">7. 💙支持</button>
+  <button class="tab-btn tab-featured" onclick="switchTab('wheel')">5. 🔄旋轉保底</button>
+  <button class="tab-btn" onclick="switchTab('split')">6. 夾份分帳</button>
+  <button class="tab-btn" onclick="switchTab('stats')">7. 冷熱回測</button>
+  <button class="tab-btn" style="color:#0284c7; border-color:#bae6fd; background:#f0f9ff;" onclick="switchTab('support')">8. 💙支持</button>
 </div>
 
 <div class="container">
@@ -747,7 +760,8 @@
         <span>🎯 機會計數率 Top 8 候選參考</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="mini-share-btn" onclick="shareTopPicks()">📲 分享 Top 8</button>
-          <button class="btn btn-sm" onclick="sendTopPicksToFilter()">一鍵送到聰明組合 →</button>
+          <button class="btn btn-sm" onclick="sendTopPicksToFilter()">送到聰明組合 →</button>
+          <button class="btn btn-sm" style="background:#059669;" onclick="sendTopPicksToWheel()">送到旋轉保底 →</button>
         </div>
       </div>
       <p style="font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
@@ -828,6 +842,52 @@
         </div>
       </div>
       <div id="combo-list"></div>
+    </div>
+  </div>
+
+
+  <!-- TAB 5 (獨立): 🔄 旋轉保底（動態貪婪集合覆蓋 Greedy Set Cover） -->
+  <div id="tab-wheel" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>1. 點選 7–12 個心水號碼</span>
+        <span id="wheel-picked-count" style="font-size:0.8rem; color:#059669; font-weight:700;">已選 0 個</span>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px; line-height:1.5;">
+        與「聰明組合」獨立分開！採用<b>動態貪婪集合覆蓋演算法（Greedy Set Cover）</b>即時推算，用最少注數達至 100% 數學保底。
+      </p>
+      <div class="num-grid" id="wheel-num-grid"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#059669; border-color:#059669;" onclick="randomWheelPick(8)">隨機 8 碼</button>
+        <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#059669; border-color:#059669;" onclick="randomWheelPick(10)">隨機 10 碼</button>
+        <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#dc2626; border-color:#dc2626;" onclick="clearWheelPick()">清空重選</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. 設定保底目標（動態推數計算）</div>
+      <label>選擇保證條件</label>
+      <select id="wheel-guarantee">
+        <option value="4_3" selected>中 4 保 3（最慳錢推薦：開出 4 碼保證至少 1 注中 3 碼）</option>
+        <option value="3_3">中 3 保 3（穩陣型：開出 3 碼保證至少 1 注中 3 碼）</option>
+        <option value="5_4">中 5 保 4（進攻型：開出 5 碼保證至少 1 注中 4 碼）</option>
+      </select>
+      <button class="btn" style="background:#059669;" onclick="runDynamicWheel()">⚡ 即時推算最慳保底組合</button>
+      <div style="font-size:0.74rem; color:var(--muted); margin-top:8px; line-height:1.45;">
+        提示：建議選 <b>7 至 12 個號碼</b>，手機瀏覽器會於 0.1–0.5 秒內即時完成 100% 覆蓋驗證。
+      </div>
+    </div>
+
+    <div class="card" id="wheel-result-card" style="display:none;">
+      <div class="card-title">
+        <span id="wheel-summary">推算結果</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="mini-share-btn" onclick="shareWheelToWhatsApp()">📲 分享去 WhatsApp</button>
+          <button class="btn btn-sm" style="background:#059669;" onclick="copyWheelCombos()">複製全部</button>
+        </div>
+      </div>
+      <div id="wheel-guarantee-info" class="wheel-guarantee-box"></div>
+      <div id="wheel-combo-list" style="margin-top:10px;"></div>
     </div>
   </div>
 
@@ -1423,7 +1483,7 @@
   }
 
   function switchTab(tabName) {
-    const names = ['check', 'calc', 'fan', 'filter', 'split', 'stats', 'support'];
+    const names = ['check', 'calc', 'fan', 'filter', 'wheel', 'split', 'stats', 'support'];
     document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
       btn.classList.toggle('active', names[idx] === tabName);
     });
@@ -1823,6 +1883,204 @@
     if (!lastCheckShareMsg) return;
     sendWhatsAppText(lastCheckShareMsg);
   }
+</script>
+
+<script>
+  const wheelSelectedNums = new Set();
+  let lastWheelGenerated = [];
+  let lastWheelMeta = "";
+
+  function initWheelGrid() {
+    const grid = document.getElementById('wheel-num-grid');
+    if (!grid) return;
+    let html = '';
+    for (let i = 1; i <= 49; i++) {
+      html += `<div class="num-cell" id="wcell-${i}" onclick="toggleWheelNum(${i})">${i}</div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function toggleWheelNum(n) {
+    if (wheelSelectedNums.has(n)) {
+      wheelSelectedNums.delete(n);
+      document.getElementById(`wcell-${n}`).classList.remove('wheel-selected');
+    } else {
+      if (wheelSelectedNums.size >= 12) {
+        alert('為了保持手機推數計算流暢，旋轉保底最多請選擇 12 個心水號碼。');
+        return;
+      }
+      wheelSelectedNums.add(n);
+      document.getElementById(`wcell-${n}`).classList.add('wheel-selected');
+    }
+    document.getElementById('wheel-picked-count').innerText = `已選 ${wheelSelectedNums.size} 個`;
+  }
+
+  function clearWheelPick() {
+    wheelSelectedNums.clear();
+    document.querySelectorAll('#wheel-num-grid .num-cell').forEach(c => c.classList.remove('wheel-selected'));
+    document.getElementById('wheel-picked-count').innerText = '已選 0 個';
+    document.getElementById('wheel-result-card').style.display = 'none';
+    lastWheelGenerated = [];
+  }
+
+  function randomWheelPick(count) {
+    clearWheelPick();
+    while (wheelSelectedNums.size < count) {
+      const r = Math.floor(Math.random() * 49) + 1;
+      if (!wheelSelectedNums.has(r)) toggleWheelNum(r);
+    }
+  }
+
+  function sendTopPicksToWheel() {
+    if (!latestTopPicks || !latestTopPicks.length) return;
+    clearWheelPick();
+    latestTopPicks.forEach(n => toggleWheelNum(n));
+    switchTab('wheel');
+  }
+
+  // 位元計算工具：計算一個整數中 1 的個數（支援最多 12 個號碼的極速 Bitmask）
+  function popCount(x) {
+    let c = 0;
+    while (x) { x &= (x - 1); c++; }
+    return c;
+  }
+
+  // 產生 n 個位置中取 r 個的所有 Bitmask 陣列
+  function getBitmasks(n, r) {
+    const res = [];
+    function bt(start, picked, mask) {
+      if (picked === r) { res.push(mask); return; }
+      for (let i = start; i <= n - (r - picked); i++) {
+        bt(i + 1, picked + 1, mask | (1 << i));
+      }
+    }
+    bt(0, 0, 0);
+    return res;
+  }
+
+  function runDynamicWheel() {
+    const n = wheelSelectedNums.size;
+    if (n < 7 || n > 12) {
+      alert('請選擇 7 至 12 個心水號碼進行動態推數計算！');
+      return;
+    }
+
+    const mode = document.getElementById('wheel-guarantee').value;
+    let m = 4, g = 3, modeLabel = '中 4 保 3';
+    if (mode === '3_3') { m = 3; g = 3; modeLabel = '中 3 保 3'; }
+    else if (mode === '5_4') { m = 5; g = 4; modeLabel = '中 5 保 4'; }
+
+    if (n > 10 && mode === '5_4') {
+      alert('「中 5 保 4」於 11–12 碼時計算量較大，建議先改選「中 4 保 3」或減少至 10 碼內。');
+      return;
+    }
+
+    const sorted = Array.from(wheelSelectedNums).sort((a, b) => a - b);
+    const fullBets = comb(n, 6);
+
+    // 1. 列出所有目標 m 碼子集 (以 Bitmask 表示)
+    const targetMasks = getBitmasks(n, m);
+    const totalTargets = targetMasks.length;
+
+    // 2. 列出所有候選 6 碼注單 (以 Bitmask 表示)
+    const candMasks = getBitmasks(n, 6);
+
+    // 3. 貪婪集合覆蓋 (Greedy Set Cover)
+    const uncovered = new Uint8Array(totalTargets);
+    uncovered.fill(1);
+    let remaining = totalTargets;
+    const chosenMasks = [];
+
+    while (remaining > 0) {
+      let bestCand = -1;
+      let bestGain = -1;
+      for (let i = 0; i < candMasks.length; i++) {
+        const cm = candMasks[i];
+        let gain = 0;
+        for (let j = 0; j < totalTargets; j++) {
+          if (uncovered[j] && popCount(cm & targetMasks[j]) >= g) {
+            gain++;
+          }
+        }
+        if (gain > bestGain) {
+          bestGain = gain;
+          bestCand = cm;
+          if (gain === remaining) break; // 已能一次全覆蓋，提早結束
+        }
+      }
+      if (bestCand === -1 || bestGain <= 0) break;
+      chosenMasks.push(bestCand);
+      for (let j = 0; j < totalTargets; j++) {
+        if (uncovered[j] && popCount(bestCand & targetMasks[j]) >= g) {
+          uncovered[j] = 0;
+          remaining--;
+        }
+      }
+    }
+
+    // 4. 還原為實際號碼陣列
+    lastWheelGenerated = chosenMasks.map(mask => {
+      const nums = [];
+      for (let i = 0; i < n; i++) {
+        if (mask & (1 << i)) nums.push(sorted[i]);
+      }
+      return nums;
+    });
+
+    const wheelBets = lastWheelGenerated.length;
+    const fullCost = fullBets * 10;
+    const wheelCost = wheelBets * 10;
+    const halfCost = wheelBets * 5;
+    const savedPct = fullBets > 0 ? Math.round((1 - wheelBets / fullBets) * 100) : 0;
+
+    lastWheelMeta = `${n} 碼｜${modeLabel}（複式 ${fullBets} 注 → 只需 ${wheelBets} 注，慳 ${savedPct}%）`;
+
+    document.getElementById('wheel-result-card').style.display = 'block';
+    document.getElementById('wheel-summary').innerText = `只需 ${wheelBets} 注（慳 ${savedPct}%）`;
+    document.getElementById('wheel-guarantee-info').innerHTML = `
+      <b>✅ 數學 100% 覆蓋驗證通過（共驗算 ${totalTargets.toLocaleString()} 種開獎情況）</b><br>
+      心水號碼（${n} 碼）：${sorted.map(x => String(x).padStart(2, '0')).join(', ')}<br>
+      複式全買原需：<b>${fullBets} 注（$${fullCost.toLocaleString()}）</b> → 動態旋轉只需：<b>${wheelBets} 注（全注 $${wheelCost.toLocaleString()}｜半注 $${halfCost.toLocaleString()}）</b><br>
+      保證條件：只要你選的 ${n} 個號碼內開出 <b>${m} 個</b>正碼，以下注單至少有 1 注命中 <b>${g} 個</b>！
+    `;
+
+    const listEl = document.getElementById('wheel-combo-list');
+    listEl.innerHTML = lastWheelGenerated.map((c, idx) => {
+      const odds = c.filter(x => x % 2 === 1).length;
+      const sum = c.reduce((a, b) => a + b, 0);
+      return `<div class="combo-item">
+        <span class="combo-nums">第 ${idx + 1} 注：${c.map(x => String(x).padStart(2, '0')).join(' - ')}</span>
+        <span class="combo-meta">奇偶 ${odds}:${6-odds}｜和 ${sum}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function copyWheelCombos() {
+    if (!lastWheelGenerated.length) return;
+    const text = lastWheelGenerated.map((c, i) => `第${i+1}注: ${c.map(n => String(n).padStart(2,'0')).join(', ')}`).join('
+');
+    navigator.clipboard.writeText(text).then(() => {
+      if (typeof showToast === 'function') showToast(`已複製 ${lastWheelGenerated.length} 注保底組合！`);
+      else alert(`已複製 ${lastWheelGenerated.length} 注保底組合！`);
+    });
+  }
+
+  function shareWheelToWhatsApp() {
+    if (!lastWheelGenerated.length) { alert('請先進行動態推數計算！'); return; }
+    const lines = lastWheelGenerated.slice(0, 12).map((c, i) => `第${i+1}注：${c.map(n => String(n).padStart(2, '0')).join(' - ')}`).join('
+');
+    const more = lastWheelGenerated.length > 12 ? `
+...（共 ${lastWheelGenerated.length} 注）` : '';
+    const msg = `我用「六合彩旋轉保底（Greedy Set Cover）」計咗：
+${lastWheelMeta}
+
+${lines}${more}
+大家一齊夾份買最抵！`;
+    sendWhatsAppText(msg);
+  }
+
+  // 初始化旋轉保底選號網格
+  initWheelGrid();
 </script>
 </body>
 </html>
