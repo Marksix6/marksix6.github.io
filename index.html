@@ -611,24 +611,27 @@
     <!-- 新增：結構指標（AC 值、跨度、尾數分佈）與 泊松遺漏偏離度 -->
     <div class="card">
       <div class="card-title">
-        <span>🧮 當期結構指標（AC 值・跨度・尾數）</span>
+        <span>🧮 號碼「散唔散」檢查</span>
         <span id="struct-draw-tag" class="status-badge">當期正碼</span>
       </div>
+      <p style="font-size:0.76rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px; line-height:1.5;">
+        <b>點樣用落買飛：</b>用來避開「太整齊」或「太集中」的飛（例如全連號或全細號），幫你揀組合更自然。
+      </p>
       <div class="metrics-grid">
         <div class="metric-card">
-          <div class="metric-label">AC 值（算術複雜度）</div>
+          <div class="metric-label">分散度（AC 值）</div>
           <div class="metric-val" id="metric-ac">-</div>
           <div class="metric-sub" id="metric-ac-sub">常態 6–10</div>
         </div>
         <div class="metric-card">
-          <div class="metric-label">跨度（最大 − 最小）</div>
+          <div class="metric-label">大細距離（跨度）</div>
           <div class="metric-val" id="metric-span">-</div>
           <div class="metric-sub" id="metric-span-sub">常態 25–43</div>
         </div>
       </div>
       <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
         <div style="font-size:0.78rem; font-weight:700; color:#334155; display:flex; justify-content:space-between;">
-          <span>尾數分佈（個位數 0–9）</span>
+          <span>尾數分佈（買飛建議 4–6 種尾）</span>
           <span id="metric-tail-summary" style="color:var(--primary);">-</span>
         </div>
         <div id="tail-bars" class="tail-bars"></div>
@@ -637,11 +640,11 @@
 
     <div class="card">
       <div class="card-title">
-        <span>📈 泊松遺漏偏離度 Top 8（冷態雷達）</span>
-        <span class="status-badge" style="background:#ede9fe; color:#5b21b6;">理論均開 8.17 期</span>
+        <span>🧊 最久未開號碼 Top 8（冷門雷達）</span>
+        <span class="status-badge" style="background:#ede9fe; color:#5b21b6;">平均約 8 期開 1 次</span>
       </div>
-      <p style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">
-        依幾何／泊松模型（單碼開出率 p = 6/49 ≈ 12.24%），計算各號碼「<b>目前遺漏期數 ÷ 8.17</b>」的偏離倍數與累計未開機率 1 − (1−p)<sup>k</sup>：
+      <p style="font-size:0.76rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px; line-height:1.5;">
+        <b>點樣用落買飛：</b>想「追冷門反彈」可以喺下面揀 1–2 個號碼配搭熱號一齊買（唔建議全買冷號）。
       </p>
       <div id="poisson-list" class="poisson-list"></div>
     </div>
@@ -1085,17 +1088,19 @@
       let tag = '正常';
       if (item.ratio >= 2.0) { badgeCls += ' cold'; tag = '極端偏冷'; }
       else if (item.ratio >= 1.2) { badgeCls += ' hot'; tag = '高於均值'; }
+      let plainTag = '正常';
+      if (item.ratio >= 2.0) plainTag = '勁冷（隔好耐）';
+      else if (item.ratio >= 1.2) plainTag = '開始轉冷';
       return `
         <div class="poisson-item">
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="ball ball-sm ${getBallColor(item.num)}">${item.num}</span>
             <div>
-              <div style="font-weight:700; color:#0f172a;">遺漏 ${item.k} 期</div>
-              <div style="font-size:0.68rem; color:#64748b;">理論累計應出 ${(item.cumMissProb * 100).toFixed(1)}%</div>
+              <div style="font-weight:700; color:#0f172a;">已隔 ${item.k} 期未開</div>
             </div>
           </div>
           <div style="text-align:right;">
-            <span class="${badgeCls}">${item.ratio.toFixed(2)}×｜${tag}</span>
+            <span class="${badgeCls}">${plainTag}</span>
           </div>
         </div>
       `;
