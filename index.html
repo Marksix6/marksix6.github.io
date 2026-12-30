@@ -162,7 +162,9 @@
     .fan-cell.curr-extra { background: #93c5fd; color: #1e3a8a; }
     .fan-cell.both-hit { background: #fdba74; color: #7c2d12; }
     .fan-cell.neighbor-mark {
-      box-shadow: inset 0 0 0 2px #10b981;
+      background: #ecfdf5;
+      box-shadow: inset 0 0 0 2px #059669;
+      color: #065f46;
     }
     .fan-cell.fan-center {
       outline: 2px solid #0f172a;
@@ -599,7 +601,7 @@
         <span><i class="legend-dot" style="background:#93c5fd;"></i>本期特別號</span>
         <span><i class="legend-dot" style="background:#fef08a;"></i>上期開出</span>
         <span><i class="legend-dot" style="background:#fdba74;"></i>連續兩期開出</span>
-        <span><i class="legend-dot" style="background:#fff; border:2px solid #10b981;"></i>上期鄰號</span>
+        <span><i class="legend-dot" style="background:#ecfdf5; border:2px solid #059669;"></i>上期鄰號</span>
       </div>
       <div style="text-align:center; font-size:0.68rem; color:var(--muted); margin-top:4px;">
         格子右上小字 = 遺漏期數 ｜ 左下藍色小字 = 機會計數率(分)
@@ -792,6 +794,25 @@
       <input type="text" id="backtest-nums" placeholder="例如：3 12 19 27 34 45" value="3 12 19 27 34 45">
       <button class="btn" onclick="runBacktest()">開始模擬回測</button>
       <div id="backtest-result" class="result-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center; background:linear-gradient(135deg, #eff6ff, #f5f3ff); border:1px solid #bfdbfe;">
+    <div style="font-size:1rem; font-weight:800; color:#1e3a8a; margin-bottom:6px;">
+      💙 支持我們（AlipayHK 打賞）
+    </div>
+    <p style="font-size:0.82rem; color:#334155; line-height:1.55; margin-bottom:10px;">
+      覺得呢個免費工具幫到手？歡迎請我哋飲杯咖啡 ☕<br>
+      <b>支持我們等大眾打工仔更多分析，一齊研究中 Mark 6！</b>
+    </p>
+    <div style="display:inline-block; background:#ffffff; padding:8px; border-radius:12px; border:1px solid #cbd5e1; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+      <img src="alipay-hk.jpeg" alt="AlipayHK 收款 QR Code" style="width:200px; max-width:100%; height:auto; border-radius:8px; display:block;" onerror="this.style.display='none'; document.getElementById('alipay-fallback-msg').style.display='block';">
+      <div id="alipay-fallback-msg" style="display:none; padding:18px 12px; font-size:0.78rem; color:#64748b;">
+        請將 AlipayHK QR Code 圖片改名為<br><code>alipay-hk.jpeg</code> 並上傳至 GitHub 同一資料夾
+      </div>
+    </div>
+    <div style="font-size:0.74rem; color:#475569; margin-top:8px;">
+      開啟 <b>AlipayHK App</b> 掃描二維碼（HK$20.00）
     </div>
   </div>
 
@@ -999,6 +1020,11 @@
     const lrStatus = lrDiff >= 4 ? `<span class="prob-badge extreme">極端偏${leftCount > rightCount ? '左' : '右'} (罕見)</span>` : `<span class="prob-badge normal">分佈正常</span>`;
     const tbStatus = tbDiff >= 4 ? `<span class="prob-badge extreme">極端偏${topCount > bottomCount ? '上' : '下'} (罕見)</span>` : `<span class="prob-badge normal">分佈正常</span>`;
 
+    let tipLines = [];
+    if (lrDiff >= 4) tipLines.push(`今期偏<b>${leftCount > rightCount ? '左' : '右'}</b>，下期買飛可留意<b>${leftCount > rightCount ? '右邊' : '左邊'}</b>號碼補回平衡。`);
+    if (tbDiff >= 4) tipLines.push(`今期偏<b>${topCount > bottomCount ? '上' : '下'}</b>，下期買飛可留意<b>${topCount > bottomCount ? '下邊' : '上邊'}</b>號碼補回平衡。`);
+    if (tipLines.length === 0) tipLines.push(`今期分佈平均，下期買飛可以保持<b>上下左右平均揀號</b>。`);
+
     document.getElementById('fan-prob-box').innerHTML = `
       <div class="prob-row">
         <span><b>上/中/下 理論期望：</b>2.57 / 0.86 / 2.57</span>
@@ -1007,6 +1033,9 @@
       <div class="prob-row">
         <span><b>左/中/右 理論期望：</b>2.57 / 0.86 / 2.57</span>
         ${lrStatus}
+      </div>
+      <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e1; font-size:0.76rem; color:#334155; line-height:1.5;">
+        💡 <b>點樣用落買 Mark 6：</b>${tipLines.join(' ')}另外<span style="color:#059669; font-weight:700;">淺綠格（上期鄰號）</span>屬於熱門連帶區，建議每注配 1–2 個。
       </div>
     `;
 
