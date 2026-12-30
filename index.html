@@ -505,6 +505,7 @@
   <button class="tab-btn tab-featured" onclick="switchTab('filter')">4. 🧠聰明組合</button>
   <button class="tab-btn" onclick="switchTab('split')">5. 夾份分帳</button>
   <button class="tab-btn" onclick="switchTab('stats')">6. 冷熱回測</button>
+  <button class="tab-btn" style="color:#0284c7; border-color:#bae6fd; background:#f0f9ff;" onclick="switchTab('support')">7. 💙支持</button>
 </div>
 
 <div class="container">
@@ -797,22 +798,25 @@
     </div>
   </div>
 
-  <div class="card" style="text-align:center; background:linear-gradient(135deg, #eff6ff, #f5f3ff); border:1px solid #bfdbfe;">
-    <div style="font-size:1rem; font-weight:800; color:#1e3a8a; margin-bottom:6px;">
-      💙 支持我們（AlipayHK 打賞）
-    </div>
-    <p style="font-size:0.82rem; color:#334155; line-height:1.55; margin-bottom:10px;">
-      覺得呢個免費工具幫到手？歡迎請我哋飲杯咖啡 ☕<br>
-      <b>支持我們等大眾打工仔更多分析，一齊研究中 Mark 6！</b>
-    </p>
-    <div style="display:inline-block; background:#ffffff; padding:8px; border-radius:12px; border:1px solid #cbd5e1; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-      <img src="alipay-hk.jpeg" alt="AlipayHK 收款 QR Code" style="width:200px; max-width:100%; height:auto; border-radius:8px; display:block;" onerror="this.style.display='none'; document.getElementById('alipay-fallback-msg').style.display='block';">
-      <div id="alipay-fallback-msg" style="display:none; padding:18px 12px; font-size:0.78rem; color:#64748b;">
-        請將 AlipayHK QR Code 圖片改名為<br><code>alipay-hk.jpeg</code> 並上傳至 GitHub 同一資料夾
+  <!-- TAB 7: 支持我們 (AlipayHK) -->
+  <div id="tab-support" class="tab-content">
+    <div class="card" style="text-align:center; background:linear-gradient(135deg, #eff6ff, #f5f3ff); border:1px solid #bfdbfe;">
+      <div style="font-size:1.1rem; font-weight:800; color:#1e3a8a; margin-bottom:8px;">
+        💙 支持我們（AlipayHK 打賞）
       </div>
-    </div>
-    <div style="font-size:0.74rem; color:#475569; margin-top:8px;">
-      開啟 <b>AlipayHK App</b> 掃描二維碼（HK$20.00）
+      <p style="font-size:0.86rem; color:#334155; line-height:1.6; margin-bottom:14px;">
+        覺得呢個免費工具幫到手？歡迎請我哋飲杯咖啡 ☕<br>
+        <b>支持我們等大眾打工仔更多分析，一齊研究中 Mark 6！</b>
+      </p>
+      <div style="display:inline-block; background:#ffffff; padding:10px; border-radius:14px; border:1px solid #cbd5e1; box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+        <img src="alipay-hk.jpeg" alt="AlipayHK 收款 QR Code" style="width:240px; max-width:100%; height:auto; border-radius:10px; display:block;" onerror="this.style.display='none'; document.getElementById('alipay-fallback-msg').style.display='block';">
+        <div id="alipay-fallback-msg" style="display:none; padding:22px 14px; font-size:0.8rem; color:#64748b; line-height:1.6;">
+          圖片尚未讀取到<br>請確認已將你的 QR Code 圖片改名為<br><code>alipay-hk.jpeg</code>（全細楷無空格）<br>並上傳至 GitHub 與 <code>index.html</code> 同一資料夾
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:#475569; margin-top:10px;">
+        開啟 <b>AlipayHK App</b> 掃描二維碼（HK$20.00）
+      </div>
     </div>
   </div>
 
@@ -1324,7 +1328,7 @@
   }
 
   function switchTab(tabName) {
-    const names = ['check', 'calc', 'fan', 'filter', 'split', 'stats'];
+    const names = ['check', 'calc', 'fan', 'filter', 'split', 'stats', 'support'];
     document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
       btn.classList.toggle('active', names[idx] === tabName);
     });
