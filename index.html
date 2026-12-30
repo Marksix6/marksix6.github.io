@@ -853,8 +853,9 @@
         <span>1. 點選 7–12 個心水號碼</span>
         <span id="wheel-picked-count" style="font-size:0.8rem; color:#059669; font-weight:700;">已選 0 個</span>
       </div>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px; line-height:1.5;">
-        與「聰明組合」獨立分開！採用<b>動態貪婪集合覆蓋演算法（Greedy Set Cover）</b>即時推算，用最少注數達至 100% 數學保底。
+      <p style="font-size:0.8rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px; margin-bottom:10px; line-height:1.55;">
+        <b>想慳錢買多幾個字？用「旋轉保底」就啱！</b><br>
+        複式買 8–12 個字太貴？這裡用<b>數學保底算法</b>，幫你將原本幾百注壓縮到幾注至十幾注——只要開出指定數量的心水號碼，<b>100% 保證至少有一注中獎</b>，唔怕「睇中號碼但砌唔埋同一注」。
       </p>
       <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
         <input type="text" id="wheel-custom-input" placeholder="直接輸入 7–12 個號碼，如：3 8 12 19 25 34 48" style="margin-bottom:0; flex:1; font-size:0.86rem;">
@@ -2083,7 +2084,14 @@ ${lines}${more}
 
   function applyWheelCustomInput() {
     const raw = (document.getElementById('wheel-custom-input').value || '').trim();
-    if (!raw) { alert('請先輸入號碼，例如：3 8 12 19 25 34 48'); return; }
+    if (!raw) {
+      if (wheelSelectedNums.size >= 7) {
+        alert('你已經在下方圓圈點選了 ' + wheelSelectedNums.size + ' 個號碼，唔需要按「套用」！直接向下捲動按綠色「⚡ 即時推算最慳保底組合」即可。');
+      } else {
+        alert('請先在輸入框打入 7–12 個號碼（例如：3 8 12 19 25 34 48），或直接在下方圓圈點選號碼。');
+      }
+      return;
+    }
     const nums = [...new Set(raw.split(/[\s,，、/]+/).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 49))];
     if (nums.length < 7) {
       alert(`請輸入至少 7 個（1 至 49）不重複的號碼，目前已辨識出 ${nums.length} 個。`);
