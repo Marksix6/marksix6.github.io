@@ -856,6 +856,10 @@
       <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px; line-height:1.5;">
         與「聰明組合」獨立分開！採用<b>動態貪婪集合覆蓋演算法（Greedy Set Cover）</b>即時推算，用最少注數達至 100% 數學保底。
       </p>
+      <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
+        <input type="text" id="wheel-custom-input" placeholder="直接輸入 7–12 個號碼，如：3 8 12 19 25 34 48" style="margin-bottom:0; flex:1; font-size:0.86rem;">
+        <button type="button" class="btn btn-sm" style="background:#059669; white-space:nowrap; margin:0;" onclick="applyWheelCustomInput()">套用</button>
+      </div>
       <div class="num-grid" id="wheel-num-grid"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#059669; border-color:#059669;" onclick="randomWheelPick(8)">隨機 8 碼</button>
@@ -2057,8 +2061,7 @@
 
   function copyWheelCombos() {
     if (!lastWheelGenerated.length) return;
-    const text = lastWheelGenerated.map((c, i) => `第${i+1}注: ${c.map(n => String(n).padStart(2,'0')).join(', ')}`).join('
-');
+    const text = lastWheelGenerated.map((c, i) => `第${i+1}注: ${c.map(n => String(n).padStart(2,'0')).join(', ')}`).join('\n');
     navigator.clipboard.writeText(text).then(() => {
       if (typeof showToast === 'function') showToast(`已複製 ${lastWheelGenerated.length} 注保底組合！`);
       else alert(`已複製 ${lastWheelGenerated.length} 注保底組合！`);
@@ -2067,8 +2070,7 @@
 
   function shareWheelToWhatsApp() {
     if (!lastWheelGenerated.length) { alert('請先進行動態推數計算！'); return; }
-    const lines = lastWheelGenerated.slice(0, 12).map((c, i) => `第${i+1}注：${c.map(n => String(n).padStart(2, '0')).join(' - ')}`).join('
-');
+    const lines = lastWheelGenerated.slice(0, 12).map((c, i) => `第${i+1}注：${c.map(n => String(n).padStart(2, '0')).join(' - ')}`).join('\n');
     const more = lastWheelGenerated.length > 12 ? `
 ...（共 ${lastWheelGenerated.length} 注）` : '';
     const msg = `我用「六合彩旋轉保底（Greedy Set Cover）」計咗：
@@ -2077,6 +2079,24 @@ ${lastWheelMeta}
 ${lines}${more}
 大家一齊夾份買最抵！`;
     sendWhatsAppText(msg);
+  }
+
+  function applyWheelCustomInput() {
+    const raw = (document.getElementById('wheel-custom-input').value || '').trim();
+    if (!raw) { alert('請先輸入號碼，例如：3 8 12 19 25 34 48'); return; }
+    const nums = [...new Set(raw.split(/[\s,，、/]+/).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 49))];
+    if (nums.length < 7) {
+      alert(`請輸入至少 7 個（1 至 49）不重複的號碼，目前已辨識出 ${nums.length} 個。`);
+      return;
+    }
+    if (nums.length > 12) {
+      alert(`為了保持手機推數流暢，旋轉保底最多請輸入 12 個號碼（目前已輸入 ${nums.length} 個）。`);
+      return;
+    }
+    clearWheelPick();
+    nums.forEach(n => toggleWheelNum(n));
+    document.getElementById('wheel-custom-input').value = nums.sort((a, b) => a - b).join(' ');
+    if (typeof showToast === 'function') showToast(`已套用 ${nums.length} 個自選號碼！`);
   }
 
   // 初始化旋轉保底選號網格
