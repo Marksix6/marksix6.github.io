@@ -667,9 +667,15 @@
         <span>📋 歷期預測 vs 開獎結果對比</span>
         <span id="compare-avg-badge" class="status-badge">計算中...</span>
       </div>
-      <p style="font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
-        模擬每一期開獎前，僅用「上一期及更早歷史」計算出的 Top 8 號碼，對比該期實際開出的結果（<span style="color:#dc2626; font-weight:700;">紅圓=中正碼</span>、<span style="color:#2563eb; font-weight:700;">藍圓=中特別號</span>）：
-      </p>
+      <div style="font-size:0.75rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px; line-height:1.55;">
+        <b>計分方法（只看過去資料）：</b>每期開獎前，只參考「上一期及更早」的紀錄，按 4 項規律為 49 個號碼評分，再抽出 <b>Top 8</b> 對比實際結果（<span style="color:#dc2626; font-weight:700;">紅圓=中正碼</span>、<span style="color:#2563eb; font-weight:700;">藍圓=中特別號</span>）：
+        <div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:6px; font-size:0.71rem; color:#334155;">
+          <span style="background:#e2e8f0; padding:2px 6px; border-radius:6px;"><b>遺漏期數</b> 隔越耐加越多 (+8~22分)</span>
+          <span style="background:#e2e8f0; padding:2px 6px; border-radius:6px;"><b>上期鄰號</b> 范氏圖相鄰8格 (+18分)</span>
+          <span style="background:#e2e8f0; padding:2px 6px; border-radius:6px;"><b>分區平衡</b> 補回偏少區域 (+10~14分)</span>
+          <span style="background:#e2e8f0; padding:2px 6px; border-radius:6px;"><b>連莊</b> 上期剛開 (+6分)</span>
+        </div>
+      </div>
       <div style="overflow-x:auto;">
         <table class="compare-table">
           <thead>
