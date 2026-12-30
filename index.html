@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>六合彩數據助手 - 范氏圖表・記住長買・夾份分帳・冷熱統計</title>
+  <meta name="description" content="香港人專用六合彩隨身工具：免費范氏圖表分析、機會計數率與歷期預測對比、記住長買心水號碼自動對獎、金多寶夾份分帳計算機、冷熱號碼異常雷達及聰明組合篩選。">
+  <meta property="og:title" content="六合彩數據助手 - 范氏圖表・機會計數率・聰明組合">
+  <meta property="og:description" content="無廣告超清爽！自動對應范氏圖表7x7分佈、遺漏期數熱力圖、歷期預測對比命中號碼、一鍵 WhatsApp 夾份分帳。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mark6pro.com/">
+  <meta property="og:image" content="https://mark6pro.com/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --whatsapp: #25D366;
+      --whatsapp-dark: #1ebe5d;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --ball-red: #dc2626;
+      --ball-blue: #2563eb;
+      --ball-green: #16a34a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 88px; line-height: 1.5; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e3a8a, #1a56db);
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.3px; }
+    .header p { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
+    .header-share-btn {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .header-share-btn:active { background: rgba(255,255,255,0.3); }
+
+    /* Nav Tabs */
+    .tabs {
+      max-width: 960px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(26,86,219,0.25);
+    }
+
+    /* Container & Cards */
+    .container { max-width: 960px; margin: 12px auto; padding: 0 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1.02rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .mini-share-btn {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-share-btn:active { background: #dcfce7; }
+
+    /* Balls */
+    .ball-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+    .ball {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      box-shadow: inset -2px -2px 5px rgba(0,0,0,0.22), 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .ball.red { background: var(--ball-red); }
+    .ball.blue { background: var(--ball-blue); }
+    .ball.green { background: var(--ball-green); }
+    .ball.sm { width: 30px; height: 30px; font-size: 0.8rem; }
+    .ball.hit { outline: 3px solid #f59e0b; outline-offset: 1px; }
+    .plus-sign { font-weight: 800; color: var(--muted); font-size: 1.1rem; }
+
+    /* Fan Chart 7x7 */
+    .fan-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .fan-cell {
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      position: relative;
+      font-size: 0.82rem;
+    }
+    .fan-cell .num { font-weight: 800; font-size: 0.95rem; display: block; }
+    .fan-cell .miss { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 2px; }
+    .fan-cell.drawn { background: #fef3c7; border-color: #f59e0b; }
+    .fan-cell.extra { background: #dbeafe; border-color: #3b82f6; }
+    .fan-cell.hot { box-shadow: inset 0 0 0 2px rgba(220,38,38,0.45); }
+    .fan-cell.cold { background: #eff6ff; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--border); }
+
+    /* Forms & Buttons */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      box-shadow: 0 2px 6px rgba(37,211,102,0.3);
+    }
+    .btn-whatsapp:active { background: var(--whatsapp-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Info Box */
+    .result-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      margin-top: 10px;
+    }
+    .stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row strong { font-weight: 800; color: var(--primary-dark); }
+
+    /* Saved Ticket List */
+    .ticket-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .badge.win { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .badge.normal { background: #f3f4f6; color: var(--muted); }
+
+    /* History Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f9fafb; color: var(--muted); font-weight: 700; }
+
+    /* Floating Share Button (FAB) */
+    .fab-share-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .fab-share-btn:active { transform: scale(0.95); background: var(--whatsapp-dark); }
+    .fab-share-btn svg { width: 19px; height: 19px; fill: currentColor; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: rgba(17,24,39,0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+    .footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 20px; padding: 0 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div>
+        <h1>六合彩數據助手</h1>
+        <p id="subHeader">Mark6Pro.com・免費無廣告・范氏圖表・夾份分帳</p>
+      </div>
+      <button type="button" class="header-share-btn" onclick="smartShareMark6()">
+        <span>↗</span> 分享
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="latest">最新攪珠 & 范氏圖表</button>
+    <button type="button" class="tab-btn" data-tab="split">夾份分帳計算機</button>
+    <button type="button" class="tab-btn" data-tab="smart">聰明組合 & 選號</button>
+    <button type="button" class="tab-btn" data-tab="tickets">長買號碼對獎</button>
+    <button type="button" class="tab-btn" data-tab="history">歷期紀錄</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- Tab 1: Latest & Fan Chart -->
+    <section id="tab-latest" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎱 最新一期攪珠結果 <span id="latestDrawId" style="font-size:0.85rem;color:var(--primary);font-weight:700;"></span></div>
+          <button type="button" class="mini-share-btn" onclick="shareLatestResult()">📲 分享開獎</button>
+        </div>
+        <div id="latestDate" style="font-size:0.83rem;color:var(--muted);margin-bottom:6px;">正在讀取 latest.json ...</div>
+        <div id="latestBalls" class="ball-row"></div>
+        <div id="latestMeta" style="font-size:0.82rem;color:var(--muted);margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 范氏圖表 7×7（號碼分佈與遺漏期數）</div>
+          <button type="button" class="mini-share-btn" onclick="shareFanChart()">↗ 分享圖表</button>
+        </div>
+        <div id="fanGrid" class="fan-grid"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#fef3c7;border-color:#f59e0b;"></i>今期開出號碼</span>
+          <span><i class="dot" style="background:#dbeafe;border-color:#3b82f6;"></i>特別號碼</span>
+          <span><i class="dot" style="box-shadow:inset 0 0 0 2px rgba(220,38,38,0.45);"></i>近期熱門</span>
+          <span><i class="dot" style="background:#eff6ff;"></i>遺漏較多</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔥 冷熱號碼雷達</div>
+        </div>
+        <div id="hotColdSummary" style="font-size:0.9rem;"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Split Calculator -->
+    <section id="tab-split" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💰 金多寶／六合彩夾份分帳計算機</div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="betType">投注方式</label>
+            <select id="betType" onchange="calcSplit()">
+              <option value="single">單式（自選注數）</option>
+              <option value="multiple">複式（選擇號碼數）</option>
+              <option value="banker">膽拖（膽 + 拖）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="unitCost">每注金額（HK$）</label>
+            <select id="unitCost" onchange="calcSplit()">
+              <option value="10">全注 $10</option>
+              <option value="5">半注 $5</option>
+            </select>
+          </div>
+          <div class="field" id="singleWrap">
+            <label for="singleBets">單式注數</label>
+            <input type="number" id="singleBets" value="1" min="1" oninput="calcSplit()">
+          </div>
+          <div class="field" id="multiWrap" style="display:none;">
+            <label for="multiCount">複式號碼數量 (7–16)</label>
+            <input type="number" id="multiCount" value="7" min="7" max="16" oninput="calcSplit()">
+          </div>
+          <div class="field" id="bankerWrap" style="display:none;">
+            <label for="bankerCount">膽數量 (1–5)</label>
+            <input type="number" id="bankerCount" value="1" min="1" max="5" oninput="calcSplit()">
+          </div>
+          <div class="field" id="legWrap" style="display:none;">
+            <label for="legCount">拖數量</label>
+            <input type="number" id="legCount" value="6" min="2" max="48" oninput="calcSplit()">
+          </div>
+          <div class="field">
+            <label for="peopleCount">夾份人數</label>
+            <input type="number" id="peopleCount" value="4" min="1" oninput="calcSplit()">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="splitNote">備註（例如：金多寶 / 成員名字 / 付款方式）</label>
+          <input type="text" id="splitNote" placeholder="例如：PayMe / FPS 過數，祝大家中頭獎！">
+        </div>
+
+        <div class="result-box" id="splitResult"></div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn-whatsapp" onclick="shareSplitToWhatsApp()">
+            <span>📲 一鍵將分帳清單發送到 WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Smart Generator -->
+    <section id="tab-smart" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧠 聰明組合／心水號碼產生器</div>
+          <button type="button" class="mini-share-btn" onclick="copyOrShareGenerated()">📲 分享全部組合</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="genStrategy">篩選策略</label>
+            <select id="genStrategy">
+              <option value="balanced">均衡分佈（3奇3偶・高低平均）</option>
+              <option value="hot">偏重近期熱門號碼</option>
+              <option value="cold">偏重遺漏冷門號碼（追冷）</option>
+              <option value="random">純隨機電腦飛</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="genCount">產生組數</label>
+            <select id="genCount">
+              <option value="1">1 注</option>
+              <option value="3" selected>3 注</option>
+              <option value="5">5 注</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="generateSmartSets()">立即產生心水組合</button>
+        <div id="generatedList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Saved Tickets Auto-Check -->
+    <section id="tab-tickets" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⭐ 記住長買號碼・自動對獎</div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="ticketLabel">備註名稱（可選）</label>
+          <input type="text" id="ticketLabel" placeholder="例如：家人生日飛 / 電腦長買">
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="ticketNums">輸入 6 個號碼（1–49，用逗號或空格分隔）</label>
+          <input type="text" id="ticketNums" placeholder="例如：3, 12, 24, 31, 38, 45">
+        </div>
+        <button type="button" class="btn-primary" onclick="saveTicket()">儲存長買號碼</button>
+        <div id="savedTicketsList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: History -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📜 歷期攪珠紀錄（最近 30 期）</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>期數</th>
+                <th>日期</th>
+                <th>攪出號碼</th>
+                <th>特別號</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="4" style="text-align:center;color:var(--muted);">正在讀取 history.json ...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="warn-box">
+      <strong>溫馨提示：</strong>本網站僅供數據統計與娛樂參考，並非香港賽馬會官方網站，亦不保證中獎。請理性投注，切勿沉迷賭博。
+    </div>
+    <footer class="footer">
+      © <span id="yearNow">2026</span> Mark6Pro.com — 六合彩數據助手（無廣告免費工具）
+    </footer>
+  </main>
+
+  <!-- Floating Share Button -->
+  <button type="button" class="fab-share-btn" onclick="smartShareMark6()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/>
+    </svg>
+    <span>分享給朋友</span>
+  </button>
+
+  <div id="toast" class="toast">已複製到剪貼簿</div>
+
+  <script>
+    const SHARE_URL = "https://mark6pro.com/";
+
+    // HKJC Ball Colors
+    const RED_BALLS = new Set([1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]);
+    const BLUE_BALLS = new Set([3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]);
+    function ballColor(n) {
+      if (RED_BALLS.has(n)) return "red";
+      if (BLUE_BALLS.has(n)) return "blue";
+      return "green";
+    }
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    // State
+    let latestDraw = null;
+    let historyDraws = [];
+    let missMap = {};
+    let freqMap = {};
+    let lastGenerated = [];
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    // Universal Share
+    function smartShareMark6(customText, titleOverride) {
+      const title = titleOverride || "六合彩數據助手 - 范氏圖表・夾份分帳・冷熱統計";
+      const text = customText || "無廣告超清爽！自動對應范氏圖表7x7分佈、遺漏期數熱力圖、歷期預測對比、一鍵 WhatsApp 夾份分帳。";
+      if (navigator.share) {
+        navigator.share({ title, text, url: SHARE_URL }).catch(() => {});
+      } else {
+        const msg = encodeURIComponent(text + "\n\n" + SHARE_URL);
+        window.open("https://api.whatsapp.com/send?text=" + msg, "_blank");
+      }
+    }
+
+    function sendWhatsAppText(message) {
+      const full = encodeURIComponent(message + "\n\n免費六合彩工具：" + SHARE_URL);
+      window.open("https://api.whatsapp.com/send?text=" + full, "_blank");
+    }
+
+    // Parse Flexible JSON Formats (supports common GitHub scraper structures)
+    function normalizeDraw(obj) {
+      if (!obj || typeof obj !== "object") return null;
+      let nums = obj.numbers || obj.nums || obj.no || obj.drawn || obj.balls || [];
+      if (typeof nums === "string") nums = nums.split(/[,\s]+/).map(Number).filter(n => n >= 1 && n <= 49);
+      nums = (Array.isArray(nums) ? nums : []).map(Number).filter(n => n >= 1 && n <= 49);
+      const extra = Number(obj.extra ?? obj.sno ?? obj.special ?? obj.special_number ?? 0);
+      if (nums.length < 6) return null;
+      return {
+        id: obj.id || obj.draw_id || obj.issue || obj.no_id || "",
+        date: obj.date || obj.draw_date || "",
+        numbers: nums.slice(0, 6),
+        extra: extra >= 1 && extra <= 49 ? extra : (nums[6] || 0)
+      };
+    }
+
+    async function loadData() {
+      document.getElementById("yearNow").textContent = new Date().getFullYear();
+      try {
+        const [latestRes, histRes] = await Promise.allSettled([
+          fetch("latest.json?t=" + Date.now()).then(r => r.ok ? r.json() : null),
+          fetch("history.json?t=" + Date.now()).then(r => r.ok ? r.json() : null)
+        ]);
+
+        if (histRes.status === "fulfilled" && histRes.value) {
+          const raw = Array.isArray(histRes.value) ? histRes.value : (histRes.value.draws || histRes.value.history || histRes.value.data || []);
+          historyDraws = raw.map(normalizeDraw).filter(Boolean);
+        }
+        if (latestRes.status === "fulfilled" && latestRes.value) {
+          latestDraw = normalizeDraw(latestRes.value);
+        }
+        if (!latestDraw && historyDraws.length > 0) latestDraw = historyDraws[0];
+
+        if (!latestDraw) {
+          document.getElementById("latestDate").textContent = "未能讀取 latest.json（請確認檔案與 index.html 在同一資料夾）";
+          latestDraw = { id: "範例", date: "離線預覽", numbers: [3, 12, 19, 24, 34, 45], extra: 8 };
+        }
+
+        computeStats();
+        renderLatest();
+        renderFanChart();
+        renderHistory();
+        renderSavedTickets();
+        calcSplit();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function computeStats() {
+      for (let i = 1; i <= 49; i++) { missMap[i] = historyDraws.length || 0; freqMap[i] = 0; }
+      const recent = historyDraws.slice(0, 30);
+      recent.forEach(d => {
+        d.numbers.forEach(n => { freqMap[n] = (freqMap[n] || 0) + 1; });
+      });
+      for (let i = 1; i <= 49; i++) {
+        const idx = historyDraws.findIndex(d => d.numbers.includes(i) || d.extra === i);
+        missMap[i] = idx === -1 ? historyDraws.length : idx;
+      }
+    }
+
+    function renderLatest() {
+      document.getElementById("latestDrawId").textContent = latestDraw.id ? `第 ${latestDraw.id} 期` : "";
+      document.getElementById("latestDate").textContent = latestDraw.date ? `攪珠日期：${latestDraw.date}` : "";
+      const row = document.getElementById("latestBalls");
+      row.innerHTML = latestDraw.numbers.map(n => `<span class="ball ${ballColor(n)}">${pad2(n)}</span>`).join("")
+        + (latestDraw.extra ? `<span class="plus-sign">+</span><span class="ball ${ballColor(latestDraw.extra)}">${pad2(latestDraw.extra)}</span>` : "");
+
+      const oddCount = latestDraw.numbers.filter(n => n % 2 === 1).length;
+      const sum = latestDraw.numbers.reduce((a, b) => a + b, 0);
+      document.getElementById("latestMeta").textContent = `奇偶比：${oddCount} 奇 ${6 - oddCount} 偶　｜　號碼總和：${sum}`;
+    }
+
+    function renderFanChart() {
+      const grid = document.getElementById("fanGrid");
+      const drawnSet = new Set(latestDraw.numbers);
+      const hotTop = new Set(Object.entries(freqMap).sort((a,b) => b[1]-a[1]).slice(0, 8).map(x => Number(x[0])));
+      let html = "";
+      for (let n = 1; n <= 49; n++) {
+        const cls = ["fan-cell"];
+        if (drawnSet.has(n)) cls.push("drawn");
+        else if (latestDraw.extra === n) cls.push("extra");
+        else if ((missMap[n] || 0) >= 12) cls.push("cold");
+        if (hotTop.has(n) && freqMap[n] > 0) cls.push("hot");
+        const mText = (drawnSet.has(n) || latestDraw.extra === n) ? "中" : `漏${missMap[n] ?? "-"}`;
+        html += `<div class="${cls.join(" ")}"><span class="num">${pad2(n)}</span><span class="miss">${mText}</span></div>`;
+      }
+      grid.innerHTML = html;
+
+      const hotList = Object.entries(freqMap).sort((a,b) => b[1]-a[1]).slice(0, 6).map(([n,c]) => `${pad2(n)}(${c}次)`);
+      const coldList = Object.entries(missMap).sort((a,b) => b[1]-a[1]).slice(0, 6).map(([n,m]) => `${pad2(n)}(漏${m}期)`);
+      document.getElementById("hotColdSummary").innerHTML = `
+        <div class="stat-row"><span>近30期熱門</span><strong>${hotList.join("、") || "載入中"}</strong></div>
+        <div class="stat-row"><span>最久未出冷門</span><strong>${coldList.join("、") || "載入中"}</strong></div>
+      `;
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById("historyBody");
+      if (!historyDraws.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">暫無歷期數據</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = historyDraws.slice(0, 30).map(d => `
+        <tr>
+          <td><strong>${d.id || "-"}</strong></td>
+          <td>${d.date || "-"}</td>
+          <td>${d.numbers.map(n => `<span class="ball sm ${ballColor(n)}" style="margin-right:3px;">${pad2(n)}</span>`).join("")}</td>
+          <td>${d.extra ? `<span class="ball sm ${ballColor(d.extra)}">${pad2(d.extra)}</span>` : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Share Tab 1
+    function shareLatestResult() {
+      const nums = latestDraw.numbers.map(pad2).join(", ");
+      const msg = `最新一期六合彩攪珠結果（${latestDraw.id || "最新"}）：\n${nums} + 特別號 ${pad2(latestDraw.extra)}\n\n快啲嚟對獎同睇范氏圖表：`;
+      sendWhatsAppText(msg);
+    }
+    function shareFanChart() {
+      const coldTop = Object.entries(missMap).sort((a,b) => b[1]-a[1]).slice(0, 5).map(([n,m]) => `${pad2(n)}(漏${m}期)`).join("、");
+      const msg = `我啱啱睇完最新六合彩范氏圖表 7×7，目前最冷門號碼：${coldTop}。\n免費無廣告查閱：`;
+      sendWhatsAppText(msg);
+    }
+
+    // Combinatorics for Split Calculator
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      if (r === 0 || r === n) return 1;
+      let res = 1;
+      for (let i = 1; i <= r; i++) res = res * (n - i + 1) / i;
+      return Math.round(res);
+    }
+
+    let lastSplitText = "";
+    function calcSplit() {
+      const type = document.getElementById("betType").value;
+      const unit = Number(document.getElementById("unitCost").value);
+      const people = Math.max(1, Number(document.getElementById("peopleCount").value) || 1);
+      const note = document.getElementById("splitNote").value.trim();
+
+      document.getElementById("singleWrap").style.display = type === "single" ? "block" : "none";
+      document.getElementById("multiWrap").style.display = type === "multiple" ? "block" : "none";
+      document.getElementById("bankerWrap").style.display = type === "banker" ? "block" : "none";
+      document.getElementById("legWrap").style.display = type === "banker" ? "block" : "none";
+
+      let bets = 1;
+      let desc = "";
+      if (type === "single") {
+        bets = Math.max(1, Number(document.getElementById("singleBets").value) || 1);
+        desc = `單式 ${bets} 注`;
+      } else if (type === "multiple") {
+        const k = Math.min(16, Math.max(7, Number(document.getElementById("multiCount").value) || 7));
+        bets = nCr(k, 6);
+        desc = `${k} 個字複式`;
+      } else {
+        const b = Math.min(5, Math.max(1, Number(document.getElementById("bankerCount").value) || 1));
+        const l = Math.min(48, Math.max(6 - b, Number(document.getElementById("legCount").value) || 6));
+        bets = nCr(l, 6 - b);
+        desc = `${b} 膽拖 ${l} 腳`;
+      }
+
+      const total = bets * unit;
+      const perPerson = total / people;
+      document.getElementById("splitResult").innerHTML = `
+        <div class="stat-row"><span>投注方式</span><strong>${desc}（${unit === 10 ? "全注 $10" : "半注 $5"}）</strong></div>
+        <div class="stat-row"><span>總注數</span><strong>${bets.toLocaleString()} 注</strong></div>
+        <div class="stat-row"><span>總金額</span><strong>HK$ ${total.toLocaleString()}</strong></div>
+        <div class="stat-row"><span>每人應付（${people} 人夾份）</span><strong style="color:#15803d;font-size:1.1rem;">HK$ ${perPerson.toFixed(2)}</strong></div>
+      `;
+
+      lastSplitText = `今期六合彩夾份明細已計好：\n• 投注：${desc}（${unit === 10 ? "全注" : "半注"}）\n• 總注數：${bets.toLocaleString()} 注\n• 總金額：HK$ ${total.toLocaleString()}\n• 人數：${people} 人\n• 每人應付：HK$ ${perPerson.toFixed(2)}${note ? "\n• 備註：" + note : ""}`;
+    }
+
+    function shareSplitToWhatsApp() {
+      calcSplit();
+      sendWhatsAppText(lastSplitText);
+    }
+
+    // Smart Generator
+    function pickRandom(pool, count) {
+      const copy = [...pool];
+      const out = [];
+      while (out.length < count && copy.length) {
+        const idx = Math.floor(Math.random() * copy.length);
+        out.push(copy.splice(idx, 1)[0]);
+      }
+      return out.sort((a, b) => a - b);
+    }
+
+    function generateOne(strategy) {
+      const all = Array.from({ length: 49 }, (_, i) => i + 1);
+      if (strategy === "hot") {
+        const sorted = Object.entries(freqMap).sort((a,b) => b[1]-a[1]).slice(0, 18).map(x => Number(x[0]));
+        const pool = sorted.length >= 12 ? sorted : all;
+        return pickRandom(pool, 6);
+      }
+      if (strategy === "cold") {
+        const sorted = Object.entries(missMap).sort((a,b) => b[1]-a[1]).slice(0, 18).map(x => Number(x[0]));
+        const pool = sorted.length >= 12 ? sorted : all;
+        return pickRandom(pool, 6);
+      }
+      if (strategy === "balanced") {
+        for (let tries = 0; tries < 50; tries++) {
+          const set = pickRandom(all, 6);
+          const odds = set.filter(n => n % 2 === 1).length;
+          const highs = set.filter(n => n >= 25).length;
+          if (odds === 3 && highs >= 2 && highs <= 4) return set;
+        }
+      }
+      return pickRandom(all, 6);
+    }
+
+    function generateSmartSets() {
+      const strategy = document.getElementById("genStrategy").value;
+      const count = Number(document.getElementById("genCount").value);
+      lastGenerated = Array.from({ length: count }, () => generateOne(strategy));
+      const wrap = document.getElementById("generatedList");
+      wrap.innerHTML = lastGenerated.map((nums, idx) => `
+        <div class="ticket-item">
+          <div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">組合 #${idx + 1}</div>
+            <div class="ball-row" style="margin:0;">
+              ${nums.map(n => `<span class="ball sm ${ballColor(n)}">${pad2(n)}</span>`).join("")}
+            </div>
+          </div>
+          <button type="button" class="mini-share-btn" onclick="shareSingleCombo(${idx})">📲 問朋友點睇</button>
+        </div>
+      `).join("");
+    }
+
+    function shareSingleCombo(idx) {
+      const nums = lastGenerated[idx].map(pad2).join(", ");
+      sendWhatsAppText(`我用范氏圖表篩咗組今期六合彩心水號碼：\n【${nums}】\n你點睇？一齊跟唔跟？`);
+    }
+
+    function copyOrShareGenerated() {
+      if (!lastGenerated.length) generateSmartSets();
+      const lines = lastGenerated.map((arr, i) => `第${i+1}組：${arr.map(pad2).join(", ")}`).join("\n");
+      sendWhatsAppText(`我剛才用工具生成咗 ${lastGenerated.length} 組六合彩心水號碼：\n${lines}\n大家睇下邊組最旺！`);
+    }
+
+    // Saved Tickets (localStorage)
+    const TICKET_KEY = "mark6pro_saved_tickets";
+    function getSavedTickets() {
+      try { return JSON.parse(localStorage.getItem(TICKET_KEY) || "[]"); } catch { return []; }
+    }
+    function saveTicket() {
+      const label = document.getElementById("ticketLabel").value.trim() || "我的長買號碼";
+      const raw = document.getElementById("ticketNums").value.trim();
+      const nums = [...new Set(raw.split(/[,\s，]+/).map(Number).filter(n => n >= 1 && n <= 49))].sort((a,b) => a-b);
+      if (nums.length !== 6) {
+        alert("請輸入剛好 6 個不重複的號碼（1 至 49）。");
+        return;
+      }
+      const list = getSavedTickets();
+      list.unshift({ id: Date.now(), label, nums });
+      localStorage.setItem(TICKET_KEY, JSON.stringify(list));
+      document.getElementById("ticketLabel").value = "";
+      document.getElementById("ticketNums").value = "";
+      showToast("已儲存長買號碼");
+      renderSavedTickets();
+    }
+    function deleteTicket(id) {
+      const list = getSavedTickets().filter(t => t.id !== id);
+      localStorage.setItem(TICKET_KEY, JSON.stringify(list));
+      renderSavedTickets();
+    }
+    function checkPrize(nums) {
+      if (!latestDraw) return { hitCount: 0, hitExtra: false, text: "未有開獎數據" };
+      const drawn = new Set(latestDraw.numbers);
+      const hitCount = nums.filter(n => drawn.has(n)).length;
+      const hitExtra = nums.includes(latestDraw.extra);
+      let text = `中 ${hitCount} 個字`;
+      if (hitCount === 6) text = "🎉 頭獎！";
+      else if (hitCount === 5 && hitExtra) text = "🎉 二獎！";
+      else if (hitCount === 5) text = "🎉 三獎！";
+      else if (hitCount === 4 && hitExtra) text = "🎉 四獎！";
+      else if (hitCount === 4) text = "🎉 五獎！";
+      else if (hitCount === 3 && hitExtra) text = "🎉 六獎！";
+      else if (hitCount === 3) text = "🎉 七獎！";
+      return { hitCount, hitExtra, text, isWin: hitCount >= 3 };
+    }
+    function shareTicketResult(id) {
+      const t = getSavedTickets().find(x => x.id === id);
+      if (!t) return;
+      const res = checkPrize(t.nums);
+      const msg = res.isWin
+        ? `我記低嘅長買號碼【${t.nums.map(pad2).join(", ")}】今期對獎結果：${res.text}！快啲試下幫自己啲號碼自動對獎：`
+        : `今期我組號碼【${t.nums.map(pad2).join(", ")}】${res.text}，差少少！你中唔中？`;
+      sendWhatsAppText(msg);
+    }
+    function renderSavedTickets() {
+      const wrap = document.getElementById("savedTicketsList");
+      const list = getSavedTickets();
+      if (!list.length) {
+        wrap.innerHTML = `<div style="font-size:0.86rem;color:var(--muted);padding:8px 0;">尚未儲存長買號碼，新增後每次開獎會自動幫你對獎！</div>`;
+        return;
+      }
+      const drawn = new Set(latestDraw ? latestDraw.numbers : []);
+      wrap.innerHTML = list.map(t => {
+        const res = checkPrize(t.nums);
+        return `
+          <div class="ticket-item">
+            <div>
+              <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">
+                ${t.label} <span class="badge ${res.isWin ? "win" : "normal"}">${res.text}</span>
+              </div>
+              <div class="ball-row" style="margin:0;">
+                ${t.nums.map(n => `<span class="ball sm ${ballColor(n)} ${drawn.has(n) || (latestDraw && latestDraw.extra === n) ? "hit" : ""}">${pad2(n)}</span>`).join("")}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="mini-share-btn" onclick="shareTicketResult(${t.id})">分享戰績</button>
+              <button type="button" class="btn-outline" style="padding:5px 9px;font-size:0.75rem;" onclick="deleteTicket(${t.id})">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
