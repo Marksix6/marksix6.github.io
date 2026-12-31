@@ -685,7 +685,7 @@
 
 <header>
   <h1>六合彩數據助手</h1>
-  <p>范氏圖表 ・ 機會計數率 ・ 聰明組合 ・ 夾份分帳</p>
+  <p>打工仔收工必備！無廣告、唔使裝 App，一開即對獎・夾份唔怕計錯數</p>
   <button type="button" class="header-share-btn" onclick="smartShareMark6()">↗ 分享</button>
 </header>
 
@@ -723,9 +723,12 @@
         <span>⭐ 我的長買心水號碼</span>
         <span id="saved-count" style="font-size:0.75rem; color:var(--muted);">已記住 0 組</span>
       </div>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
-        輸入一次即可儲存在手機／電腦，以後每期攪珠後一開網站自動幫你對獎（無需註冊）。
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">
+        輸入一次即可儲存在手機／電腦，以後每期攪珠後一開網站自動幫你對獎。
       </p>
+      <div style="font-size:0.75rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px; margin-bottom:10px; line-height:1.45;">
+        🔒 <b>100% 私隱安全：</b>你儲低嘅號碼只會記喺你自己部手機瀏覽器入面（LocalStorage），唔使註冊、唔使留電話，我哋伺服器睇唔到你買乜字。
+      </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <input type="text" id="save-label" placeholder="備註（例如：屋企飛）" style="flex:0.45; min-width:120px;">
         <input type="text" id="save-nums" placeholder="6 個號碼：3 12 19 25 34 48" style="flex:1; min-width:160px;" oninput="syncQuickSetFromInput('fav')">
@@ -743,6 +746,10 @@
       </div>
       <button class="btn" onclick="addSavedTicket()">+ 儲存並自動對獎</button>
       <div id="saved-list" style="margin-top:12px;"></div>
+      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; padding-top:10px; border-top:1px dashed var(--border);">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1; margin-top:0;" onclick="exportSavedBackup()">📤 匯出備份碼</button>
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1; margin-top:0;" onclick="importSavedBackup()">📥 貼上還原</button>
+      </div>
     </div>
 
     <div class="card">
@@ -763,6 +770,7 @@
       <button class="btn btn-outline" onclick="checkTicket()" style="margin-top:0;">立即核對獎項</button>
       <div id="check-result" class="result-box" style="display:none;"></div>
       <div id="check-share-wrap" style="display:none; margin-top:8px;">
+        <button type="button" class="btn" style="background:#f59e0b; color:#fff; margin-bottom:6px;" onclick="quickSaveLastChecked()">⭐ 順手記低呢組字（下期自動幫你對）</button>
         <button type="button" class="btn btn-wa" onclick="shareLastCheckResult()">📲 分享對獎結果去 WhatsApp</button>
       </div>
       <div id="birthday-warning" class="alert-tip" style="display:none;"></div>
@@ -869,8 +877,8 @@
         <span>🧊 最久未開號碼 Top 8（冷門雷達）</span>
         <span class="status-badge" style="background:#ede9fe; color:#5b21b6;">平均約 8 期開 1 次</span>
       </div>
-      <p style="font-size:0.76rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px; line-height:1.5;">
-        <b>點樣用落買飛：</b>想「追冷門反彈」可以喺下面揀 1–2 個號碼配搭熱號一齊買（唔建議全買冷號）。
+      <p style="font-size:0.76rem; color:#9a3412; background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:8px 10px; margin-bottom:8px; line-height:1.5;">
+        <b>⚠️ 追冷號心法：</b>見到某個字隔咗廿幾期未開，唔代表下期「必開」（呢個叫賭徒謬誤）。我嘅習慣係：最多只揀 <b>1–2 個極冷號</b> 做腳，配搭返上期范氏圖嘅<b>鄰號</b>，咁先唔會成張飛死晒火。
       </p>
       <div id="poisson-list" class="poisson-list"></div>
     </div>
@@ -928,6 +936,10 @@
       <div class="card-title">
         <span>1. 點選 7–15 個心水號碼</span>
         <span id="picked-count" style="font-size:0.8rem; color:var(--primary);">已選 0 個</span>
+      </div>
+      <div style="font-size:0.76rem; color:#9a3412; background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:8px 10px; margin-bottom:10px; line-height:1.5;">
+        <b>💡 站長避坑貼士：</b>唔好成日揀晒 1–31 號（生日飛）！唔係唔會開，而係萬一真係開咗，全香港幾百人同你平分，頭獎變二獎咁慘。呢度幫你過濾走「全單、全雙、總和太偏」嘅極端組合，幫你慳返冤枉錢。<br>
+        <span style="color:#7c2d12;">（如果今期真係好想重注某個號碼區間，直接隔離「<b>5. 旋轉保底</b>」啦，保證唔會篩到 0 注！）</span>
       </div>
       <div class="num-grid" id="num-grid"></div>
       <div id="filter-birthday-tip" class="alert-tip" style="display:none; margin-bottom:10px;"></div>
@@ -1102,7 +1114,7 @@
   </div>
 
   <div class="disclaimer">
-    免責聲明：本工具純屬數學統計與概率研究參考，不涉及任何博彩預測、代購或投資建議。<br>
+    純粹統計學研究與吹水交流，唔包中頭獎；橫財夢可以發，但記得量力而為，輸贏唔好賴我個表 😂<br>
     六合彩每期攪珠皆為獨立隨機事件，請理性娛樂，未滿十八歲人士不得下注。
   </div>
 </div>
@@ -1675,6 +1687,7 @@
           </div>
           <div class="saved-balls">${ballsHtml}</div>
           <div class="saved-prize">${ev.prize}（正碼中 ${ev.hitMain.length} 個${ev.hitExtra ? ' + 特別號' : ''}）</div>
+          <div style="font-size:0.72rem; color:#475569; margin-top:4px; padding-top:4px; border-top:1px dashed #e5e7eb;">${getTicketHistorySummary(item.nums)}</div>
         </div>
       `;
     }).join('');
@@ -1707,6 +1720,7 @@
     `;
     const checkWrap = document.getElementById('check-share-wrap');
     if (checkWrap) checkWrap.style.display = 'block';
+    window.lastCheckedNums = [...sortedNums];
     lastCheckShareMsg = `我啱啱用六合彩數據助手對獎，號碼【${nums.sort((a,b)=>a-b).join(', ')}】結果：${ev.prize}（正碼中 ${ev.hitMain.length} 個${ev.hitExtra ? ' + 特別號' : ''}）！`;
     if (checkBirthdayRisk(nums)) {
       warnBox.style.display = 'block';
@@ -2365,6 +2379,92 @@ ${lines}${more}
   buildQuickPickerGrid('fav');
   buildQuickPickerGrid('quick');
   syncQuickSetFromInput('quick');
+</script>
+
+<script>
+  // ===== 累積戰績、順手儲存與備份還原碼 =====
+  function getTicketHistorySummary(nums) {
+    if (!Array.isArray(HISTORY_DRAWS) || HISTORY_DRAWS.length === 0) return '暫無歷史回測數據';
+    let totalWin = 0;
+    const tierCounts = {};
+    HISTORY_DRAWS.forEach(d => {
+      const ev = evaluateTicketForDraw(nums, d);
+      if (ev.isWin) {
+        totalWin += ev.fixedPayout;
+        tierCounts[ev.tier] = (tierCounts[ev.tier] || 0) + 1;
+      }
+    });
+    const tierNames = { 1:'頭獎', 2:'二獎', 3:'三獎', 4:'四獎', 5:'五獎', 6:'六獎', 7:'七獎' };
+    const parts = Object.keys(tierCounts).sort().map(t => `${tierCounts[t]} 次${tierNames[t]}`);
+    if (parts.length === 0) {
+      return `📊 過去 ${HISTORY_DRAWS.length} 期戰績：暫未中獎（繼續加油！）`;
+    }
+    return `📊 過去 ${HISTORY_DRAWS.length} 期戰績：共中過 <b>${parts.join('、')}</b>（估計總派彩 $${totalWin.toLocaleString()}）`;
+  }
+
+  function quickSaveLastChecked() {
+    const nums = window.lastCheckedNums;
+    if (!Array.isArray(nums) || nums.length !== 6) {
+      alert('請先完成一次 6 個號碼的對獎！');
+      return;
+    }
+    const list = getSavedTickets();
+    const key = nums.slice().sort((a, b) => a - b).join(',');
+    if (list.some(item => item.nums.slice().sort((a, b) => a - b).join(',') === key)) {
+      if (typeof showToast === 'function') showToast('呢組號碼已經喺你嘅長買清單入面！');
+      else alert('呢組號碼已經喺你嘅長買清單入面！');
+      return;
+    }
+    const label = prompt('幫呢組號碼起個名（例如：屋企飛、公司夾份）：', `心水飛 #${list.length + 1}`);
+    if (label === null) return;
+    list.unshift({ id: Date.now(), label: label.trim() || `心水飛 #${list.length + 1}`, nums: nums.slice().sort((a, b) => a - b) });
+    saveTicketsToStorage(list);
+    renderSavedTickets();
+    if (typeof showToast === 'function') showToast('⭐ 已順手記低！以後每期自動幫你對獎');
+    else alert('已儲存！以後每期自動幫你對獎。');
+  }
+
+  function exportSavedBackup() {
+    const list = getSavedTickets();
+    if (!list.length) {
+      alert('目前尚未儲存任何長買號碼，無需匯出備份碼。');
+      return;
+    }
+    try {
+      const json = JSON.stringify(list);
+      const code = btoa(unescape(encodeURIComponent(json)));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          if (typeof showToast === 'function') showToast(`已複製 ${list.length} 組號碼備份碼！可貼去記事本或 WhatsApp`);
+          else alert('已複製備份碼！請貼到記事本或 WhatsApp 保存。');
+        }).catch(() => prompt('請手動複製以下備份碼：', code));
+      } else {
+        prompt('請手動複製以下備份碼：', code);
+      }
+    } catch (e) {
+      alert('匯出失敗，請稍後再試。');
+    }
+  }
+
+  function importSavedBackup() {
+    const code = prompt('請貼上之前匯出嘅「備份碼」：');
+    if (!code || !code.trim()) return;
+    try {
+      const json = decodeURIComponent(escape(atob(code.trim())));
+      const parsed = JSON.parse(json);
+      if (!Array.isArray(parsed)) throw new Error('Invalid format');
+      const valid = parsed.filter(item =>
+        item && typeof item.label === 'string' && Array.isArray(item.nums) && item.nums.length === 6
+      );
+      if (!valid.length) throw new Error('No valid tickets');
+      saveTicketsToStorage(valid);
+      renderSavedTickets();
+      if (typeof showToast === 'function') showToast(`✅ 成功還原 ${valid.length} 組長買號碼！`);
+      else alert(`成功還原 ${valid.length} 組長買號碼！`);
+    } catch (e) {
+      alert('備份碼格式唔正確，請確認有冇複製漏字。');
+    }
+  }
 </script>
 </body>
 </html>
