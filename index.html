@@ -27,8 +27,153 @@
   <meta name="twitter:title" content="Mark 6 Pro｜六合彩數據與分析" />
   <meta name="twitter:description" content="Mark 6 Pro 提供最新香港六合彩開獎結果、歷史數據與分析工具。" />
   <meta name="twitter:image" content="https://mark6pro.com/logo.png" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #1b0b2e 0%, #2d144d 50%, #140822 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 20px;
+      padding: 36px 28px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .logo {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      margin: 0 auto 20px;
+      display: block;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      color: #f6d365;
+    }
+    p.subtitle {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #e2d9f3;
+      margin-bottom: 24px;
+    }
+    .status-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+    .status-title {
+      font-size: 13px;
+      color: #f6d365;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .ball {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: inset -2px -3px 6px rgba(0,0,0,0.35);
+    }
+    .ball.red { background: linear-gradient(145deg, #ff5e62, #c92a2a); }
+    .ball.blue { background: linear-gradient(145deg, #4dabf7, #1864ab); }
+    .ball.green { background: linear-gradient(145deg, #69db7c, #2b8a3e); }
+    .ball.extra { border: 2px solid #f6d365; }
+    .plus { color: #f6d365; font-weight: 800; font-size: 18px; margin: 0 2px; }
+    .draw-meta {
+      font-size: 12px;
+      color: #c5b8dc;
+      margin-top: 10px;
+    }
+    .footer {
+      font-size: 12px;
+      color: #a393bf;
+      margin-top: 12px;
+    }
+  </style>
 </head>
 <body>
-  <!-- 請將你原本 GitHub History 裡面的 <body> 內容貼在這裡 -->
+  <main class="card">
+    <img src="https://mark6pro.com/logo.png" alt="Mark 6 Pro Logo" class="logo" />
+    <h1>Mark 6 Pro</h1>
+    <p class="subtitle">香港六合彩最新開獎結果、歷史數據與智能分析平台。<br>網站系統正在正常運作中。</p>
+
+    <div class="status-box" id="latest-box">
+      <div class="status-title">最新開獎結果（讀取自 latest.json）</div>
+      <div id="latest-content" class="draw-meta">正在載入最新開獎數據...</div>
+    </div>
+
+    <p class="footer">© 2026 Mark 6 Pro (mark6pro.com)</p>
+  </main>
+
+  <script>
+    const RED_BALLS = new Set([1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]);
+    const BLUE_BALLS = new Set([3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]);
+    function ballColor(n) {
+      const num = parseInt(n, 10);
+      if (RED_BALLS.has(num)) return "red";
+      if (BLUE_BALLS.has(num)) return "blue";
+      return "green";
+    }
+
+    fetch("latest.json")
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(data => {
+        const container = document.getElementById("latest-content");
+        const nums = data.numbers || data.no || [];
+        const extra = data.special || data.extra || data.sno || "";
+        const date = data.date || data.drawDate || "";
+        const id = data.id || data.drawId || "";
+
+        if (Array.isArray(nums) && nums.length > 0) {
+          let html = '<div class="balls">';
+          nums.forEach(n => {
+            html += `<span class="ball ${ballColor(n)}">${String(n).padStart(2, "0")}</span>`;
+          });
+          if (extra !== "") {
+            html += `<span class="plus">+</span><span class="ball extra ${ballColor(extra)}">${String(extra).padStart(2, "0")}</span>`;
+          }
+          html += '</div>';
+          if (id || date) {
+            html += `<div class="draw-meta">期數：${id || "-"}　日期：${date || "-"}</div>`;
+          }
+          container.innerHTML = html;
+        } else {
+          container.textContent = "已連線，請稍後更新數據。";
+        }
+      })
+      .catch(() => {
+        document.getElementById("latest-content").textContent = "暫時未能讀取 latest.json，請確認檔案位於同一個資料夾。";
+      });
+  </script>
 </body>
 </html>
