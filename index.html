@@ -653,6 +653,44 @@
     .toast.show { opacity: 1; }
 
     .num-cell.wheel-selected { background: #059669; color: white; border-color: #047857; }
+    .wheel-freq-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .wheel-freq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .wheel-freq-chip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .wheel-freq-chip.missing {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .wheel-freq-chip .wf-num {
+      font-weight: 800;
+      color: #059669;
+    }
+    .wheel-freq-chip.missing .wf-num {
+      color: #b91c1c;
+    }
     .wheel-guarantee-box {
       margin-top: 10px;
       background: #ecfdf5;
@@ -1083,25 +1121,26 @@
   </div>
 
 
-  <!-- TAB 5 (獨立): 🔄 旋轉保底（動態貪婪集合覆蓋 Greedy Set Cover） -->
+  <!-- TAB 5 (獨立): 🔄 旋轉保底（32-bit Bitmask + 大數平衡覆蓋演算法） -->
   <div id="tab-wheel" class="tab-content">
     <div class="card">
       <div class="card-title">
-        <span>1. 點選 7–12 個心水號碼</span>
+        <span>1. 點選 7–25 個心水號碼</span>
         <span id="wheel-picked-count" style="font-size:0.8rem; color:#059669; font-weight:700;">已選 0 個</span>
       </div>
       <p style="font-size:0.8rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px; margin-bottom:10px; line-height:1.55;">
         <b>想慳錢買多幾個字？用「旋轉保底」就啱！</b><br>
-        複式買 8–12 個字太貴？這裡用<b>數學保底算法</b>，幫你將原本幾百注壓縮到幾注至十幾注——只要開出指定數量的心水號碼，<b>100% 保證至少有一注中獎</b>，唔怕「睇中號碼但砌唔埋同一注」。
+        已升級支援最多 <b>25 個號碼</b>！採用 <b>32-bit Bitmask</b> 及 <b>大數平衡覆蓋演算法</b>（防手機卡頓），並強制確保所有已選號碼 <b>100% 包含於注單內</b>，唔會漏字。
       </p>
       <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
-        <input type="text" id="wheel-custom-input" placeholder="直接輸入 7–12 個號碼，如：3 8 12 19 25 34 48" style="margin-bottom:0; flex:1; font-size:0.86rem;">
+        <input type="text" id="wheel-custom-input" placeholder="直接輸入 7–25 個號碼，如：3 8 12 19 25 34 48" style="margin-bottom:0; flex:1; font-size:0.86rem;">
         <button type="button" class="btn btn-sm" style="background:#059669; white-space:nowrap; margin:0;" onclick="applyWheelCustomInput()">套用</button>
       </div>
       <div class="num-grid" id="wheel-num-grid"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#059669; border-color:#059669;" onclick="randomWheelPick(8)">隨機 8 碼</button>
         <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#059669; border-color:#059669;" onclick="randomWheelPick(10)">隨機 10 碼</button>
+        <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#059669; border-color:#059669;" onclick="randomWheelPick(15)">隨機 15 碼</button>
         <button class="btn btn-outline btn-sm" style="flex:1; margin-top:0; color:#dc2626; border-color:#dc2626;" onclick="clearWheelPick()">清空重選</button>
       </div>
     </div>
@@ -1116,7 +1155,7 @@
       </select>
       <button class="btn" style="background:#059669;" onclick="runDynamicWheel()">⚡ 即時推算最慳保底組合</button>
       <div style="font-size:0.74rem; color:var(--muted); margin-top:8px; line-height:1.45;">
-        提示：建議選 <b>7 至 12 個號碼</b>，手機瀏覽器會於 0.1–0.5 秒內即時完成 100% 覆蓋驗證。
+        提示：<b>7–12 碼</b>採用精確 Greedy Set Cover 100% 窮舉覆蓋驗證；<b>13–25 碼</b>自動切換至極速 <b>32-bit Bitmask + 大數平衡覆蓋演算法</b>，確保手機不卡頓且 100% 包含所有已選號碼。
       </div>
     </div>
 
@@ -1129,6 +1168,7 @@
         </div>
       </div>
       <div id="wheel-guarantee-info" class="wheel-guarantee-box"></div>
+      <div id="wheel-freq-table" class="wheel-freq-box" style="display:none;"></div>
       <div id="wheel-combo-list" style="margin-top:10px;"></div>
     </div>
   </div>
@@ -2163,6 +2203,7 @@
   const wheelSelectedNums = new Set();
   let lastWheelGenerated = [];
   let lastWheelMeta = "";
+  const WHEEL_MAX_NUMS = 25;
 
   function initWheelGrid() {
     const grid = document.getElementById('wheel-num-grid');
@@ -2179,8 +2220,8 @@
       wheelSelectedNums.delete(n);
       document.getElementById(`wcell-${n}`).classList.remove('wheel-selected');
     } else {
-      if (wheelSelectedNums.size >= 12) {
-        alert('為了保持手機推數計算流暢，旋轉保底最多請選擇 12 個心水號碼。');
+      if (wheelSelectedNums.size >= WHEEL_MAX_NUMS) {
+        alert(`為了保持手機推數計算流暢，旋轉保底最多請選擇 ${WHEEL_MAX_NUMS} 個心水號碼。`);
         return;
       }
       wheelSelectedNums.add(n);
@@ -2194,6 +2235,8 @@
     document.querySelectorAll('#wheel-num-grid .num-cell').forEach(c => c.classList.remove('wheel-selected'));
     document.getElementById('wheel-picked-count').innerText = '已選 0 個';
     document.getElementById('wheel-result-card').style.display = 'none';
+    const freqEl = document.getElementById('wheel-freq-table');
+    if (freqEl) freqEl.style.display = 'none';
     lastWheelGenerated = [];
   }
 
@@ -2212,14 +2255,14 @@
     switchTab('wheel');
   }
 
-  // 位元計算工具：計算一個整數中 1 的個數（支援最多 12 個號碼的極速 Bitmask）
+  // 極速 32-bit Bitmask popCount（支援最多 31 個號碼）
   function popCount(x) {
-    let c = 0;
-    while (x) { x &= (x - 1); c++; }
-    return c;
+    x = x - ((x >>> 1) & 0x55555555);
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+    return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
   }
 
-  // 產生 n 個位置中取 r 個的所有 Bitmask 陣列
+  // 產生 n 個位置中取 r 個的所有 32-bit Bitmask 陣列
   function getBitmasks(n, r) {
     const res = [];
     function bt(start, picked, mask) {
@@ -2232,58 +2275,139 @@
     return res;
   }
 
-  function runDynamicWheel() {
-    const n = wheelSelectedNums.size;
-    if (n < 7 || n > 12) {
-      alert('請選擇 7 至 12 個心水號碼進行動態推數計算！');
-      return;
+  // 將已選號碼出現次數強制補齊至 100% 覆蓋（確保每個號碼至少出現 1 次）
+  function enforceFullCoverage(chosenMasks, n) {
+    let coveredMask = 0;
+    const freq = new Array(n).fill(0);
+    for (let i = 0; i < chosenMasks.length; i++) {
+      const cm = chosenMasks[i];
+      coveredMask |= cm;
+      for (let b = 0; b < n; b++) {
+        if (cm & (1 << b)) freq[b]++;
+      }
     }
-
-    const mode = document.getElementById('wheel-guarantee').value;
-    let m = 4, g = 3, modeLabel = '中 4 保 3';
-    if (mode === '3_3') { m = 3; g = 3; modeLabel = '中 3 保 3'; }
-    else if (mode === '5_4') { m = 5; g = 4; modeLabel = '中 5 保 4'; }
-
-    if (n > 10 && mode === '5_4') {
-      alert('「中 5 保 4」於 11–12 碼時計算量較大，建議先改選「中 4 保 3」或減少至 10 碼內。');
-      return;
+    const missing = [];
+    for (let b = 0; b < n; b++) {
+      if (!(coveredMask & (1 << b))) missing.push(b);
     }
+    while (missing.length > 0) {
+      let newMask = 0;
+      let count = 0;
+      while (missing.length > 0 && count < 6) {
+        const b = missing.shift();
+        newMask |= (1 << b);
+        freq[b]++;
+        count++;
+      }
+      if (count < 6) {
+        // 用出現次數最少的其他號碼補滿 6 碼，保持均衡
+        const order = Array.from({ length: n }, (_, i) => i)
+          .filter(i => !(newMask & (1 << i)))
+          .sort((a, b) => freq[a] - freq[b]);
+        for (let k = 0; k < order.length && count < 6; k++) {
+          newMask |= (1 << order[k]);
+          freq[order[k]]++;
+          count++;
+        }
+      }
+      chosenMasks.push(newMask);
+    }
+    return chosenMasks;
+  }
 
-    const sorted = Array.from(wheelSelectedNums).sort((a, b) => a - b);
-    const fullBets = comb(n, 6);
+  // 大數平衡覆蓋演算法（13–25 碼專用，32-bit Bitmask 極速計算防手機卡頓）
+  function runBalancedLargeWheel(n, m, g) {
+    // 1. 根據目標保底決定候選注數預算與抽樣規模
+    let targetSampleSize = 600;
+    if (m === 3 && g === 3) targetSampleSize = 800;
+    else if (m === 5 && g === 4) targetSampleSize = 700;
 
-    // 1. 列出所有目標 m 碼子集 (以 Bitmask 表示)
-    const targetMasks = getBitmasks(n, m);
+    // 使用 32-bit Bitmask 產生不重複的隨機目標子集（代表性開獎樣本）
+    const targetSet = new Set();
+    const maxAttempts = targetSampleSize * 12;
+    let attempts = 0;
+    while (targetSet.size < targetSampleSize && attempts < maxAttempts) {
+      attempts++;
+      let mask = 0, picked = 0;
+      while (picked < m) {
+        const bit = Math.floor(Math.random() * n);
+        if (!(mask & (1 << bit))) {
+          mask |= (1 << bit);
+          picked++;
+        }
+      }
+      targetSet.add(mask);
+    }
+    const targetMasks = Array.from(targetSet);
     const totalTargets = targetMasks.length;
 
-    // 2. 列出所有候選 6 碼注單 (以 Bitmask 表示)
-    const candMasks = getBitmasks(n, 6);
-
-    // 3. 貪婪集合覆蓋 (Greedy Set Cover)
+    // 追蹤各號碼出現次數（平衡分佈用）
+    const freq = new Array(n).fill(0);
     const uncovered = new Uint8Array(totalTargets);
     uncovered.fill(1);
     let remaining = totalTargets;
     const chosenMasks = [];
+    const chosenSet = new Set();
 
-    while (remaining > 0) {
+    // 目標最多產生 reasonable 注數避免瀏覽器卡頓
+    const maxTickets = Math.min(comb(n, 6), n <= 16 ? 45 : (n <= 20 ? 60 : 80));
+
+    while (remaining > 0 && chosenMasks.length < maxTickets) {
+      // 每次迭代即時生成平衡候選注單（優先挑選出現次數少的號碼）
+      const candCount = 120;
       let bestCand = -1;
-      let bestGain = -1;
-      for (let i = 0; i < candMasks.length; i++) {
-        const cm = candMasks[i];
+      let bestScore = -1;
+
+      // 依出現次數排序，方便偶爾優先選冷門未出現號碼
+      const lowFreqOrder = Array.from({ length: n }, (_, i) => i).sort((a, b) => freq[a] - freq[b]);
+
+      for (let c = 0; c < candCount; c++) {
+        let cm = 0, picked = 0;
+        if (c < 20) {
+          // 前 20 組強制優先挑選目前出現次數最少的號碼（確保平衡與 100% 覆蓋）
+          const poolLimit = Math.min(n, 10 + Math.floor(Math.random() * (n - 6)));
+          while (picked < 6) {
+            const idx = lowFreqOrder[Math.floor(Math.random() * poolLimit)];
+            if (!(cm & (1 << idx))) {
+              cm |= (1 << idx);
+              picked++;
+            }
+          }
+        } else {
+          while (picked < 6) {
+            const bit = Math.floor(Math.random() * n);
+            if (!(cm & (1 << bit))) {
+              cm |= (1 << bit);
+              picked++;
+            }
+          }
+        }
+        if (chosenSet.has(cm)) continue;
+
         let gain = 0;
         for (let j = 0; j < totalTargets; j++) {
           if (uncovered[j] && popCount(cm & targetMasks[j]) >= g) {
             gain++;
           }
         }
-        if (gain > bestGain) {
-          bestGain = gain;
+        // 加入平衡權重：優先挑選低頻號碼，避免部分號碼出現過多或漏選
+        let balanceBonus = 0;
+        for (let b = 0; b < n; b++) {
+          if (cm & (1 << b)) balanceBonus += (1 / (1 + freq[b]));
+        }
+        const score = gain * 100 + balanceBonus;
+        if (score > bestScore && gain > 0) {
+          bestScore = score;
           bestCand = cm;
-          if (gain === remaining) break; // 已能一次全覆蓋，提早結束
         }
       }
-      if (bestCand === -1 || bestGain <= 0) break;
+
+      if (bestCand === -1) break;
       chosenMasks.push(bestCand);
+      chosenSet.add(bestCand);
+      for (let b = 0; b < n; b++) {
+        if (bestCand & (1 << b)) freq[b]++;
+      }
       for (let j = 0; j < totalTargets; j++) {
         if (uncovered[j] && popCount(bestCand & targetMasks[j]) >= g) {
           uncovered[j] = 0;
@@ -2292,7 +2416,117 @@
       }
     }
 
-    // 4. 還原為實際號碼陣列
+    return {
+      chosenMasks: enforceFullCoverage(chosenMasks, n),
+      totalTargets,
+      coveredTargets: totalTargets - remaining,
+      isExact: false
+    };
+  }
+
+  function renderWheelFreqTable(sorted, tickets) {
+    const freqEl = document.getElementById('wheel-freq-table');
+    if (!freqEl) return;
+    const counts = {};
+    sorted.forEach(num => { counts[num] = 0; });
+    tickets.forEach(c => {
+      c.forEach(num => {
+        if (counts[num] !== undefined) counts[num]++;
+      });
+    });
+
+    const missingNums = sorted.filter(num => counts[num] === 0);
+    const minFreq = Math.min(...sorted.map(num => counts[num]));
+    const maxFreq = Math.max(...sorted.map(num => counts[num]));
+
+    const statusText = missingNums.length === 0
+      ? `<span style="color:#059669; font-weight:700;">✅ 100% 包含（${sorted.length}/${sorted.length} 碼全部出現）</span>`
+      : `<span style="color:#dc2626; font-weight:700;">⚠️ 有 ${missingNums.length} 碼未出現</span>`;
+
+    freqEl.style.display = 'block';
+    freqEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <b>📊 各號碼出現次數核對表（均衡度：最少 ${minFreq} 次／最多 ${maxFreq} 次）</b>
+        ${statusText}
+      </div>
+      <div class="wheel-freq-grid">
+        ${sorted.map(num => {
+          const c = counts[num];
+          const cls = c === 0 ? 'wheel-freq-chip missing' : 'wheel-freq-chip';
+          return `<div class="${cls}"><span class="wf-num">${String(num).padStart(2, '0')}</span>：${c}次</div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function runDynamicWheel() {
+    const n = wheelSelectedNums.size;
+    if (n < 7 || n > WHEEL_MAX_NUMS) {
+      alert(`請選擇 7 至 ${WHEEL_MAX_NUMS} 個心水號碼進行動態推數計算！`);
+      return;
+    }
+
+    const mode = document.getElementById('wheel-guarantee').value;
+    let m = 4, g = 3, modeLabel = '中 4 保 3';
+    if (mode === '3_3') { m = 3; g = 3; modeLabel = '中 3 保 3'; }
+    else if (mode === '5_4') { m = 5; g = 4; modeLabel = '中 5 保 4'; }
+
+    const sorted = Array.from(wheelSelectedNums).sort((a, b) => a - b);
+    const fullBets = comb(n, 6);
+
+    let chosenMasks = [];
+    let totalTargets = 0;
+    let isExact = true;
+    let coveredTargets = 0;
+
+    // 7–12 碼且非過大組合時使用精確 Greedy Set Cover (100% 窮舉)
+    if (n <= 12 && !(n > 10 && mode === '5_4')) {
+      const targetMasks = getBitmasks(n, m);
+      totalTargets = targetMasks.length;
+      const candMasks = getBitmasks(n, 6);
+      const uncovered = new Uint8Array(totalTargets);
+      uncovered.fill(1);
+      let remaining = totalTargets;
+
+      while (remaining > 0) {
+        let bestCand = -1;
+        let bestGain = -1;
+        for (let i = 0; i < candMasks.length; i++) {
+          const cm = candMasks[i];
+          let gain = 0;
+          for (let j = 0; j < totalTargets; j++) {
+            if (uncovered[j] && popCount(cm & targetMasks[j]) >= g) {
+              gain++;
+            }
+          }
+          if (gain > bestGain) {
+            bestGain = gain;
+            bestCand = cm;
+            if (gain === remaining) break;
+          }
+        }
+        if (bestCand === -1 || bestGain <= 0) break;
+        chosenMasks.push(bestCand);
+        for (let j = 0; j < totalTargets; j++) {
+          if (uncovered[j] && popCount(bestCand & targetMasks[j]) >= g) {
+            uncovered[j] = 0;
+            remaining--;
+          }
+        }
+      }
+      chosenMasks = enforceFullCoverage(chosenMasks, n);
+      coveredTargets = totalTargets - remaining;
+      isExact = true;
+    } else {
+      // 13–25 碼（或 11–12 碼中 5 保 4）：採用 32-bit Bitmask + 大數平衡覆蓋演算法
+      const res = runBalancedLargeWheel(n, m, g);
+      chosenMasks = res.chosenMasks;
+      totalTargets = res.totalTargets;
+      coveredTargets = res.coveredTargets;
+      isExact = false;
+    }
+
+    // 還原為實際號碼陣列
     lastWheelGenerated = chosenMasks.map(mask => {
       const nums = [];
       for (let i = 0; i < n; i++) {
@@ -2306,17 +2540,26 @@
     const wheelCost = wheelBets * 10;
     const halfCost = wheelBets * 5;
     const savedPct = fullBets > 0 ? Math.round((1 - wheelBets / fullBets) * 100) : 0;
+    const samplePct = totalTargets > 0 ? ((coveredTargets / totalTargets) * 100).toFixed(1) : '100.0';
 
-    lastWheelMeta = `${n} 碼｜${modeLabel}（複式 ${fullBets} 注 → 只需 ${wheelBets} 注，慳 ${savedPct}%）`;
+    lastWheelMeta = `${n} 碼｜${modeLabel}（複式 ${fullBets.toLocaleString()} 注 → 只需 ${wheelBets} 注，慳 ${savedPct}%）`;
 
     document.getElementById('wheel-result-card').style.display = 'block';
     document.getElementById('wheel-summary').innerText = `只需 ${wheelBets} 注（慳 ${savedPct}%）`;
+
+    const verifyTitle = isExact
+      ? `✅ 數學 100% 窮舉覆蓋驗證通過（共驗算 ${totalTargets.toLocaleString()} 種開獎情況）`
+      : `⚡ 32-bit Bitmask 大數平衡覆蓋完成（隨機抽樣 ${totalTargets.toLocaleString()} 種開獎情況，覆蓋率 ${samplePct}%）`;
+
     document.getElementById('wheel-guarantee-info').innerHTML = `
-      <b>✅ 數學 100% 覆蓋驗證通過（共驗算 ${totalTargets.toLocaleString()} 種開獎情況）</b><br>
+      <b>${verifyTitle}</b><br>
       心水號碼（${n} 碼）：${sorted.map(x => String(x).padStart(2, '0')).join(', ')}<br>
-      複式全買原需：<b>${fullBets} 注（$${fullCost.toLocaleString()}）</b> → 動態旋轉只需：<b>${wheelBets} 注（全注 $${wheelCost.toLocaleString()}｜半注 $${halfCost.toLocaleString()}）</b><br>
-      保證條件：只要你選的 ${n} 個號碼內開出 <b>${m} 個</b>正碼，以下注單至少有 1 注命中 <b>${g} 個</b>！
+      複式全買原需：<b>${fullBets.toLocaleString()} 注（$${fullCost.toLocaleString()}）</b> → 旋轉保底只需：<b>${wheelBets} 注（全注 $${wheelCost.toLocaleString()}｜半注 $${halfCost.toLocaleString()}）</b><br>
+      保證條件：已強制確保 <b>${n} 個已選號碼 100% 包含</b>；只要開出 <b>${m} 個</b>正碼，目標為至少 1 注命中 <b>${g} 個</b>！
     `;
+
+    // 渲染各號碼出現次數核對表
+    renderWheelFreqTable(sorted, lastWheelGenerated);
 
     const listEl = document.getElementById('wheel-combo-list');
     listEl.innerHTML = lastWheelGenerated.map((c, idx) => {
@@ -2342,7 +2585,7 @@
     if (!lastWheelGenerated.length) { alert('請先進行動態推數計算！'); return; }
     const lines = lastWheelGenerated.slice(0, 12).map((c, i) => `第${i+1}注：${c.map(n => String(n).padStart(2, '0')).join(' - ')}`).join('\n');
     const more = lastWheelGenerated.length > 12 ? `\n...（共 ${lastWheelGenerated.length} 注）` : '';
-    const msg = `我用「六合彩旋轉保底（Greedy Set Cover）」計咗：\n${lastWheelMeta}\n\n${lines}${more}\n大家一齊夾份買最抵！`;
+    const msg = `我用「六合彩旋轉保底（32-bit Bitmask 平衡覆蓋）」計咗：\n${lastWheelMeta}\n\n${lines}${more}\n大家一齊夾份買最抵！`;
     sendWhatsAppText(msg);
   }
 
@@ -2352,7 +2595,7 @@
       if (wheelSelectedNums.size >= 7) {
         alert('你已經在下方圓圈點選了 ' + wheelSelectedNums.size + ' 個號碼，唔需要按「套用」！直接向下捲動按綠色「⚡ 即時推算最慳保底組合」即可。');
       } else {
-        alert('請先在輸入框打入 7–12 個號碼（例如：3 8 12 19 25 34 48），或直接在下方圓圈點選號碼。');
+        alert(`請先在輸入框打入 7–${WHEEL_MAX_NUMS} 個號碼（例如：3 8 12 19 25 34 48），或直接在下方圓圈點選號碼。`);
       }
       return;
     }
@@ -2361,8 +2604,8 @@
       alert(`請輸入至少 7 個（1 至 49）不重複的號碼，目前已辨識出 ${nums.length} 個。`);
       return;
     }
-    if (nums.length > 12) {
-      alert(`為了保持手機推數流暢，旋轉保底最多請輸入 12 個號碼（目前已輸入 ${nums.length} 個）。`);
+    if (nums.length > WHEEL_MAX_NUMS) {
+      alert(`為了保持手機推數流暢，旋轉保底最多請輸入 ${WHEEL_MAX_NUMS} 個號碼（目前已輸入 ${nums.length} 個）。`);
       return;
     }
     clearWheelPick();
